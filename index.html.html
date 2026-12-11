@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>喵喵旅遊手冊 APP｜開屏歡迎畫面</title>
+  <meta name="theme-color" content="#FFD6E7" />
+  <meta name="author" content="Elise" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sakura: '#FFF0F5',
+            strawberry: '#FFD6E7',
+            peach: '#FF85A2',
+            peachDark: '#F06285',
+            berry: '#6B2D46',
+            berryLight: '#8E4A65',
+            cream: '#FFF9FB',
+          },
+          fontFamily: {
+            rounded: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            cute: '0 10px 28px -4px rgba(255, 133, 162, 0.35)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #FFD6E7 0%, #FFE6F0 50%, #FFF0F5 100%);
+      color: #6B2D46;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 柔和的貓咪肉球背景紋理 */
+    .paw-bg {
+      background-image: url("data:image/svg+xml,%3Csvg width='84' height='84' viewBox='0 0 84 84' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23FF85A2' fill-opacity='0.12'%3E%3Ccircle cx='24' cy='22' r='4.5'/%3E%3Ccircle cx='35' cy='17' r='4.5'/%3E%3Ccircle cx='46' cy='22' r='4.5'/%3E%3Cellipse cx='35' cy='31' rx='8.5' ry='6.5'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* 貓咪卡片入場彈跳動畫 */
+    @keyframes popEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(0.75) translateY(24px);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.04) translateY(-4px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* 文字依序淡入上浮動畫 */
+    @keyframes slideUpFade {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 貓咪輕盈漂浮動畫 */
+    @keyframes floatCat {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(1.5deg);
+      }
+    }
+
+    /* 漂浮愛心與星星微光 */
+    @keyframes sparkleFloat {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.75;
+      }
+      50% {
+        transform: translateY(-10px) scale(1.15);
+        opacity: 1;
+      }
+    }
+
+    .anim-pop {
+      animation: popEntrance 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .anim-cat-float {
+      animation: floatCat 3s ease-in-out infinite;
+    }
+
+    .anim-slide-1 {
+      opacity: 0;
+      animation: slideUpFade 0.5s ease-out 0.2s forwards;
+    }
+
+    .anim-slide-2 {
+      opacity: 0;
+      animation: slideUpFade 0.5s ease-out 0.35s forwards;
+    }
+
+    .anim-slide-3 {
+      opacity: 0;
+      animation: slideUpFade 0.5s ease-out 0.5s forwards;
+    }
+
+    .anim-slide-4 {
+      opacity: 0;
+      animation: slideUpFade 0.5s ease-out 0.65s forwards;
+    }
+
+    .sparkle-1 {
+      animation: sparkleFloat 2.8s ease-in-out infinite;
+    }
+    .sparkle-2 {
+      animation: sparkleFloat 3.4s ease-in-out 0.6s infinite;
+    }
+    .sparkle-3 {
+      animation: sparkleFloat 3.1s ease-in-out 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="paw-bg min-h-screen w-full flex flex-col items-center justify-center relative p-6">
+
+  <!-- 背景柔光圓暈裝飾 -->
+  <div class="pointer-events-none absolute -top-20 -left-20 w-72 h-72 bg-white/55 rounded-full blur-3xl"></div>
+  <div class="pointer-events-none absolute -bottom-24 -right-16 w-80 h-80 bg-[#FF85A2]/20 rounded-full blur-3xl"></div>
+
+  <!-- 開屏主視覺舞台 -->
+  <main id="splashStage" class="relative z-10 w-full max-w-sm flex flex-col items-center text-center">
+
+    <!-- 貓咪主角徽章框 -->
+    <div class="anim-pop relative mb-5">
+      <!-- 周圍漂浮小裝飾 -->
+      <span class="sparkle-1 absolute -top-4 -left-5 text-xl select-none">✨</span>
+      <span class="sparkle-2 absolute -top-3 -right-5 text-lg select-none">🌸</span>
+      <span class="sparkle-3 absolute -bottom-2 -left-6 text-lg select-none">🐾</span>
+
+      <!-- 白色圓角貓耳相框 -->
+      <button
+        id="mascotTapBtn"
+        type="button"
+        aria-label="點擊貓咪互動"
+        class="group relative w-32 h-32 sm:w-36 sm:h-36 rounded-[2rem] bg-white border-4 border-peach shadow-cute flex items-center justify-center cursor-pointer transition-transform active:scale-95 focus:outline-none"
+      >
+        <!-- 內嵌旅行墨鏡貓咪 SVG -->
+        <svg width="112" height="104" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" class="anim-cat-float drop-shadow-sm transition-transform group-hover:scale-105">
+          <!-- 左耳 -->
+          <path d="M32 54L22 20C21 16 26 13 30 15L58 32L32 54Z" fill="#FFFFFF" stroke="#6B2D46" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M33 46L27 25L48 36L33 46Z" fill="#FFB3C6"/>
+          <!-- 右耳 -->
+          <path d="M108 54L118 20C119 16 114 13 110 15L82 32L108 54Z" fill="#FFFFFF" stroke="#6B2D46" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M107 46L113 25L92 36L107 46Z" fill="#FFB3C6"/>
+          <!-- 臉部輪廓 -->
+          <ellipse cx="70" cy="70" rx="48" ry="40" fill="#FFFFFF" stroke="#6B2D46" stroke-width="4"/>
+          <!-- 扶桑花頭飾 -->
+          <circle cx="104" cy="30" r="10" fill="#FF5D8F" stroke="#6B2D46" stroke-width="2.5"/>
+          <circle cx="104" cy="30" r="3.5" fill="#FFE066"/>
+          <!-- 酷酷墨鏡 -->
+          <rect x="31" y="54" width="32" height="20" rx="8" fill="#6B2D46"/>
+          <rect x="77" y="54" width="32" height="20" rx="8" fill="#6B2D46"/>
+          <path d="M63 62H77" stroke="#6B2D46" stroke-width="4" stroke-linecap="round"/>
+          <path d="M37 59L45 69" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+          <path d="M83 59L91 69" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+          <!-- 腮紅 -->
+          <ellipse cx="36" cy="82" rx="8" ry="4.5" fill="#FFB3C6" opacity="0.85"/>
+          <ellipse cx="104" cy="82" rx="8" ry="4.5" fill="#FFB3C6" opacity="0.85"/>
+          <!-- 鼻子與微笑嘴巴 -->
+          <path d="M67 79L70 82L73 79Z" fill="#FF85A2" stroke="#6B2D46" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M61 86C64 90 68 90 70 85C72 90 76 90 79 86" stroke="#6B2D46" stroke-width="3" stroke-linecap="round"/>
+          <!-- 鬍鬚 -->
+          <path d="M16 74L28 76M15 83L28 82" stroke="#6B2D46" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M124 74L112 76M125 83L112 82" stroke="#6B2D46" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 可愛小肉球雙手 -->
+          <ellipse cx="45" cy="112" rx="12" ry="9" fill="#FFFFFF" stroke="#6B2D46" stroke-width="3.5"/>
+          <circle cx="45" cy="112" r="3" fill="#FFB3C6"/>
+          <ellipse cx="95" cy="112" rx="12" ry="9" fill="#FFFFFF" stroke="#6B2D46" stroke-width="3.5"/>
+          <circle cx="95" cy="112" r="3" fill="#FFB3C6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 英文副標膠囊 -->
+    <div class="anim-slide-1 text-[11px] sm:text-xs font-black tracking-[0.2em] text-peachDark bg-white/95 px-4 py-1.5 rounded-full border-2 border-strawberry shadow-sm mb-2.5">
+      MY CAT TRAVEL PLANNER
+    </div>
+
+    <!-- APP 主標題 -->
+    <h1 class="anim-slide-2 text-3xl sm:text-4xl font-black text-berry tracking-wide drop-shadow-sm">
+      喵喵旅遊手冊 APP
+    </h1>
+
+    <!-- 動態載入狀態文字與粉色進度條 -->
+    <div class="anim-slide-3 w-full max-w-[260px] mt-4">
+      <p id="loadingStatusText" class="text-xs sm:text-sm font-bold text-berryLight mb-2.5">
+        正在載入你的多趟旅程與離線資料...
+      </p>
+
+      <!-- 進度條軌道 -->
+      <div class="w-full h-3 bg-white/90 rounded-full p-0.5 border-2 border-strawberry shadow-inner overflow-hidden">
+        <div
+          id="splashProgressBar"
+          class="h-full bg-gradient-to-r from-[#FFB3C6] via-[#FF85A2] to-[#F06285] rounded-full transition-all duration-300 ease-out"
+          style="width: 15%;"
+        ></div>
+      </div>
+    </div>
+
+    <!-- 作者專屬署名標籤 -->
+    <div class="anim-slide-4 mt-6">
+      <span class="inline-flex items-center gap-1.5 text-xs font-black text-peachDark bg-white/90 px-4 py-1.5 rounded-full border-2 border-strawberry shadow-sm">
+        <span>🐾</span>
+        <span>Created by Elise ✨</span>
+      </span>
+    </div>
+  </main>
+
+  <!-- 底部互動重播控制列（方便單獨預覽測試動畫） -->
+  <div class="fixed bottom-6 inset-x-0 z-20 flex justify-center px-4">
+    <button
+      id="replaySplashBtn"
+      type="button"
+      class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-berry text-xs font-black px-4 py-2 rounded-full border-2 border-strawberry shadow-sm transition-all cursor-pointer active:scale-95"
+    >
+      <span>🔄</span>
+      <span>重新播放開屏動畫</span>
+    </button>
+  </div>
+
+  <script>
+    const progressBar = document.getElementById('splashProgressBar');
+    const statusText = document.getElementById('loadingStatusText');
+    const splashStage = document.getElementById('splashStage');
+    const replayBtn = document.getElementById('replaySplashBtn');
+    const mascotTapBtn = document.getElementById('mascotTapBtn');
+
+    let progressTimers = [];
+
+    function runSplashSequence() {
+      // 清除先前的計時器
+      progressTimers.forEach(t => clearTimeout(t));
+      progressTimers = [];
+
+      // 重設動畫狀態
+      progressBar.style.width = '10%';
+      statusText.textContent = '正在喚醒旅行貓咪小幫手... 🐾';
+
+      progressTimers.push(setTimeout(() => {
+        progressBar.style.width = '48%';
+        statusText.textContent = '正在載入你的多趟旅程與離線資料...';
+      }, 300));
+
+      progressTimers.push(setTimeout(() => {
+        progressBar.style.width = '82%';
+        statusText.textContent = '正在整理地圖、景點與購物清單... 🌺';
+      }, 750));
+
+      progressTimers.push(setTimeout(() => {
+        progressBar.style.width = '100%';
+        statusText.textContent = '載入完成喵！準備快樂出發 ✈️✨';
+      }, 1200));
+    }
+
+    // 重播開屏入場動畫
+    replayBtn.addEventListener('click', () => {
+      const animatedEls = splashStage.querySelectorAll('.anim-pop, .anim-slide-1, .anim-slide-2, .anim-slide-3, .anim-slide-4');
+      animatedEls.forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetHeight; // 觸發重繪以重啟動畫
+        el.style.animation = '';
+      });
+      runSplashSequence();
+    });
+
+    // 點擊貓咪時切換可愛歡迎語
+    const greetings = [
+      '喵嗚～今天也要開開心心去探險喔！🐾',
+      '護照、錢包、手機都帶齊了嗎喵？✈️',
+      'Created by Elise ✨ 祝你旅途愉快！'
+    ];
+    let greetIdx = 0;
+    mascotTapBtn.addEventListener('click', () => {
+      statusText.textContent = greetings[greetIdx % greetings.length];
+      greetIdx++;
+    });
+
+    // 網頁載入後自動執行開屏進度動畫
+    window.addEventListener('DOMContentLoaded', runSplashSequence);
+  </script>
+</body>
+</html>
