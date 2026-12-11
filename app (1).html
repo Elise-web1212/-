@@ -1,0 +1,3248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>喵喵旅遊手冊 APP</title>
+  <!-- PWA / 手機主畫面 App 設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="喵喵旅遊手冊" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFD6E7" />
+  <meta name="author" content="Elise" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sakura: '#FFF0F5',
+            strawberry: '#FFD6E7',
+            peach: '#FF85A2',
+            peachDark: '#F06285',
+            berry: '#6B2D46',
+            berryLight: '#8E4A65',
+            cream: '#FFF9FB',
+          },
+          fontFamily: {
+            rounded: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            cute: '0 6px 20px -4px rgba(255, 133, 162, 0.28)',
+            cuteHover: '0 10px 26px -4px rgba(255, 133, 162, 0.42)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background-color: #FFF0F5;
+      color: #6B2D46;
+      /* 柔和的貓咪肉球背景紋理 */
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23FF85A2' fill-opacity='0.09'%3E%3Ccircle cx='24' cy='22' r='4.5'/%3E%3Ccircle cx='35' cy='17' r='4.5'/%3E%3Ccircle cx='46' cy='22' r='4.5'/%3E%3Cellipse cx='35' cy='31' rx='8.5' ry='6.5'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* 隱藏橫向捲軸 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 貓咪浮動動畫 */
+    @keyframes floatCat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+    .animate-float-cat {
+      animation: floatCat 3.2s ease-in-out infinite;
+    }
+
+    /* 氣泡與彈窗彈出動畫 */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 行程卡片淡入動畫 */
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .card-enter {
+      animation: fadeUp 0.3s ease-out forwards;
+    }
+
+    /* 貓耳分頁標籤裝飾 */
+    .cat-tab {
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .cat-tab.active::before,
+    .cat-tab.active::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      width: 12px;
+      height: 12px;
+      background-color: #FF85A2;
+      border-radius: 3px 10px 0 0;
+      z-index: -1;
+    }
+    .cat-tab.active::before {
+      left: 10px;
+      transform: rotate(-18deg);
+    }
+    .cat-tab.active::after {
+      right: 10px;
+      transform: rotate(18deg) scaleX(-1);
+    }
+
+    /* 手機 App 安全區域與底部導覽列樣式 */
+    .pt-safe {
+      padding-top: max(1rem, env(safe-area-inset-top));
+    }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .app-bottom-nav {
+      box-shadow: 0 -6px 24px -4px rgba(255, 133, 162, 0.25);
+    }
+    @keyframes splashFadeOut {
+      0% { opacity: 1; visibility: visible; }
+      75% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+    .app-splash {
+      animation: splashFadeOut 1.05s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-strawberry selection:text-berry">
+
+  <!-- App 開屏歡迎畫面 -->
+  <div id="appSplash" class="app-splash fixed inset-0 z-[70] bg-gradient-to-b from-[#FFD6E7] via-[#FFE6F0] to-[#FFF0F5] flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-24 h-24 rounded-3xl bg-white border-4 border-peach shadow-cute flex items-center justify-center text-5xl animate-bounce mb-4">
+      🐱
+    </div>
+    <div class="text-xs font-black tracking-widest text-peachDark bg-white/90 px-3 py-1 rounded-full border border-strawberry mb-2">
+      MY CAT TRAVEL PLANNER
+    </div>
+    <h2 class="text-2xl font-black text-berry">喵喵旅遊手冊 APP</h2>
+    <p class="text-xs font-bold text-berryLight mt-1.5">正在載入你的多趟旅程與離線資料...</p>
+    <span class="mt-3 inline-block text-[11px] font-black text-peachDark bg-white/85 px-3 py-1 rounded-full border border-strawberry shadow-sm">
+      Created by Elise ✨
+    </span>
+  </div>
+
+  <!-- 頂部 App Bar + Hero Header -->
+  <header class="relative overflow-hidden bg-gradient-to-b from-[#FFD6E7] via-[#FFE6F0] to-[#FFF0F5] pt-safe pb-5 px-4 border-b-2 border-white/80">
+    <!-- 背景柔光裝飾 -->
+    <div class="pointer-events-none absolute -top-12 -left-12 w-48 h-48 bg-white/40 rounded-full blur-2xl"></div>
+    <div class="pointer-events-none absolute top-4 -right-10 w-56 h-56 bg-[#FF85A2]/15 rounded-full blur-2xl"></div>
+
+    <div class="max-w-2xl mx-auto relative z-10 pt-2">
+      <!-- 頂部旅程切換器與安裝按鈕 -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <button
+          id="openTripManagerBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-berry text-xs font-black px-3 py-1.5 rounded-full shadow-sm border-2 border-strawberry transition-all cursor-pointer active:scale-95 max-w-[65%]"
+        >
+          <span>📂</span>
+          <span id="tripSwitcherLabel" class="truncate">切換／新增旅程</span>
+          <span class="text-peachDark shrink-0">▾</span>
+        </button>
+
+        <button
+          id="installAppBtn"
+          type="button"
+          class="inline-flex items-center gap-1 bg-peach hover:bg-peachDark text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm transition-all cursor-pointer active:scale-95 shrink-0"
+        >
+          <span>📲</span>
+          <span>安裝 APP</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-4">
+        <!-- 左側主標題與快速資訊 -->
+        <div class="text-left flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="headerTripTitle" class="text-2xl sm:text-3xl font-black tracking-wide text-berry drop-shadow-sm leading-tight truncate">
+              沖繩4天3夜探險
+            </h1>
+            <button
+              id="quickEditTripBtn"
+              type="button"
+              title="編輯旅程名稱與日期"
+              class="shrink-0 w-7 h-7 rounded-full bg-white/80 hover:bg-white text-peachDark text-xs flex items-center justify-center border border-strawberry shadow-sm cursor-pointer"
+            >
+              ✏️
+            </button>
+          </div>
+          <p id="headerTripSubtitle" class="text-xs sm:text-sm font-bold text-berryLight mt-1 truncate">
+            12/21 – 12/24｜HUA・牛奶・阿德 🐾
+          </p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              id="hotelQuickBtn"
+              class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-berry text-xs font-bold px-3 py-1.5 rounded-2xl border border-strawberry shadow-sm cursor-pointer transition-all"
+            >
+              <span>🏨</span>
+              <span id="headerHotelName" class="truncate max-w-[165px] sm:max-w-none">Minn Naha Miebashi</span>
+              <span class="text-peachDark">➔</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側互動卡通貓咪 SVG -->
+        <div class="relative flex flex-col items-center shrink-0">
+          <div id="catSpeechBubble" class="hidden absolute -top-12 right-0 w-52 bg-white border-2 border-peach text-berry text-xs font-bold px-3 py-2 rounded-2xl shadow-cute z-20 text-center animate-pop">
+            <span id="catSpeechText">點擊上方📂可新增更多旅程喵！</span>
+            <div class="absolute -bottom-2 right-10 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-peach rotate-45"></div>
+          </div>
+
+          <button
+            id="catMascotBtn"
+            type="button"
+            aria-label="點擊貓咪查看旅遊小提醒"
+            class="group relative focus:outline-none cursor-pointer animate-float-cat"
+          >
+            <svg width="104" height="96" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md transition-transform group-hover:scale-105 group-active:scale-95">
+              <path d="M32 54L22 20C21 16 26 13 30 15L58 32L32 54Z" fill="#FFFFFF" stroke="#6B2D46" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M33 46L27 25L48 36L33 46Z" fill="#FFB3C6"/>
+              <path d="M108 54L118 20C119 16 114 13 110 15L82 32L108 54Z" fill="#FFFFFF" stroke="#6B2D46" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M107 46L113 25L92 36L107 46Z" fill="#FFB3C6"/>
+              <ellipse cx="70" cy="70" rx="48" ry="40" fill="#FFFFFF" stroke="#6B2D46" stroke-width="4"/>
+              <circle cx="104" cy="30" r="10" fill="#FF5D8F" stroke="#6B2D46" stroke-width="2.5"/>
+              <circle cx="104" cy="30" r="3.5" fill="#FFE066"/>
+              <rect x="31" y="54" width="32" height="20" rx="8" fill="#6B2D46"/>
+              <rect x="77" y="54" width="32" height="20" rx="8" fill="#6B2D46"/>
+              <path d="M63 62H77" stroke="#6B2D46" stroke-width="4" stroke-linecap="round"/>
+              <path d="M37 59L45 69" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+              <path d="M83 59L91 69" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+              <ellipse cx="36" cy="82" rx="8" ry="4.5" fill="#FFB3C6" opacity="0.8"/>
+              <ellipse cx="104" cy="82" rx="8" ry="4.5" fill="#FFB3C6" opacity="0.8"/>
+              <path d="M67 79L70 82L73 79Z" fill="#FF85A2" stroke="#6B2D46" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M61 86C64 90 68 90 70 85C72 90 76 90 79 86" stroke="#6B2D46" stroke-width="3" stroke-linecap="round"/>
+              <path d="M16 74L28 76M15 83L28 82" stroke="#6B2D46" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M124 74L112 76M125 83L112 82" stroke="#6B2D46" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="45" cy="112" rx="12" ry="9" fill="#FFFFFF" stroke="#6B2D46" stroke-width="3.5"/>
+              <circle cx="45" cy="112" r="3" fill="#FFB3C6"/>
+              <ellipse cx="95" cy="112" rx="12" ry="9" fill="#FFFFFF" stroke="#6B2D46" stroke-width="3.5"/>
+              <circle cx="95" cy="112" r="3" fill="#FFB3C6"/>
+            </svg>
+            <span class="block text-[10px] font-bold text-peachDark bg-white/90 px-2 py-0.5 rounded-full border border-strawberry shadow-sm -mt-1.5">
+              點我聽提醒 🐾
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main id="appMainArea" class="max-w-2xl mx-auto px-4 pt-4">
+    <!-- 踩點進度條 + 編輯模式開關（僅在行程頁顯示） -->
+    <div id="progressCard" class="bg-white/90 border-2 border-strawberry rounded-2xl p-3 mb-4 shadow-sm flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-berry shrink-0">
+        <span class="text-base">🐾</span>
+        <span>進度：</span>
+        <span id="progressText" class="text-peachDark font-black">0 / 0</span>
+      </div>
+      <div class="flex-1 h-2.5 bg-sakura rounded-full overflow-hidden border border-strawberry min-w-[60px]">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-[#FF9EB5] to-[#FF6B93] rounded-full transition-all duration-500" style="width: 0%;"></div>
+      </div>
+      <button
+        id="toggleEditModeBtn"
+        type="button"
+        class="shrink-0 inline-flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-xl border-2 transition-all cursor-pointer bg-sakura hover:bg-strawberry text-berry border-strawberry"
+      >
+        <span>✏️</span>
+        <span id="editModeLabel">編輯行程</span>
+      </button>
+    </div>
+
+    <!-- 行程天數子分頁列（動態生成，支援左右滑動切換） -->
+    <nav id="daySubNav" class="sticky top-2 z-30 mb-5">
+      <div id="dayTabsContainer" class="bg-white/95 backdrop-blur-md border-2 border-strawberry rounded-3xl p-1.5 shadow-cute flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <!-- 由 JS 動態生成 -->
+      </div>
+    </nav>
+
+    <!-- 行程條列／分頁內容容器 -->
+    <section id="itineraryContainer" class="space-y-6">
+      <!-- 由 JavaScript 動態渲染 -->
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="max-w-2xl mx-auto px-4 mt-10 text-center text-xs text-berryLight/80 font-medium space-y-1">
+    <p>🐾 喵喵旅遊手冊 APP｜支援多趟旅程・自由編輯・離線瀏覽 🌺</p>
+    <p class="text-peachDark font-bold">作者：Elise ✨</p>
+  </footer>
+
+  <!-- 原生 App 風格固定底部導覽列 -->
+  <nav aria-label="App 主選單" class="app-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-strawberry pb-safe">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1 px-2 pt-1.5 pb-1">
+      <button
+        type="button"
+        data-app-tab="itinerary"
+        class="app-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-peachDark bg-sakura/80 font-black transition-all cursor-pointer"
+      >
+        <span class="text-xl leading-none mb-0.5">🗺️</span>
+        <span class="text-[11px]">行程</span>
+      </button>
+      <button
+        type="button"
+        data-app-tab="phrases"
+        class="app-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-berryLight hover:bg-sakura/50 font-bold transition-all cursor-pointer"
+      >
+        <span class="text-xl leading-none mb-0.5">💬</span>
+        <span class="text-[11px]">常用語</span>
+      </button>
+      <button
+        type="button"
+        data-app-tab="shopping"
+        class="app-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl text-berryLight hover:bg-sakura/50 font-bold transition-all cursor-pointer"
+      >
+        <span id="shopNavBadge" class="hidden absolute top-1 right-1/4 translate-x-3 bg-peach text-white text-[10px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-sm">
+          0
+        </span>
+        <span class="text-xl leading-none mb-0.5">🛍️</span>
+        <span class="text-[11px]">購物</span>
+      </button>
+      <button
+        type="button"
+        data-app-tab="info"
+        class="app-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-berryLight hover:bg-sakura/50 font-bold transition-all cursor-pointer"
+      >
+        <span class="text-xl leading-none mb-0.5">✈️</span>
+        <span class="text-[11px]">航班/資訊</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 1. 景點／店家詳細資訊彈窗 (Modal) -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#6B2D46]/45 backdrop-blur-sm">
+    <div class="relative w-full max-w-lg bg-cream border-4 border-strawberry rounded-3xl p-5 sm:p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="pointer-events-none absolute -top-4 left-8 w-8 h-8 bg-strawberry rotate-12 rounded-tl-xl -z-10"></div>
+      <div class="pointer-events-none absolute -top-4 right-8 w-8 h-8 bg-strawberry -rotate-12 rounded-tr-xl -z-10"></div>
+
+      <button
+        id="closeModalBtn"
+        type="button"
+        aria-label="關閉視窗"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white hover:bg-peach hover:text-white text-berry font-black flex items-center justify-center border-2 border-strawberry shadow-sm transition-colors cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <div class="pr-10">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span id="modalDayBadge" class="text-xs font-bold bg-peach text-white px-2.5 py-0.5 rounded-full">Day 1</span>
+          <span id="modalTimeBadge" class="text-xs font-bold bg-white text-peachDark px-2.5 py-0.5 rounded-full border border-strawberry">08:55</span>
+        </div>
+        <h3 id="modalTitle" class="text-xl sm:text-2xl font-black text-berry leading-snug">景點名稱</h3>
+      </div>
+
+      <div class="mt-4 space-y-3 bg-white rounded-2xl p-4 border-2 border-strawberry/70 text-sm">
+        <div class="flex items-start gap-2.5">
+          <span class="text-base shrink-0 mt-0.5">🎟️</span>
+          <div>
+            <div class="text-xs font-bold text-peachDark">門票／費用資訊</div>
+            <div id="modalTicket" class="font-bold text-berry mt-0.5">免費入場</div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2.5 border-t border-strawberry/50 pt-2.5">
+          <span class="text-base shrink-0 mt-0.5">🕒</span>
+          <div>
+            <div class="text-xs font-bold text-peachDark">營業時間</div>
+            <div id="modalHours" class="font-medium text-berry mt-0.5">09:00 - 18:00</div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2.5 border-t border-strawberry/50 pt-2.5">
+          <span class="text-base shrink-0 mt-0.5">📍</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-bold text-peachDark">詳細地址</div>
+            <div id="modalAddress" class="font-medium text-berry mt-0.5 break-words">Okinawa, Japan</div>
+            <button
+              id="copyAddressBtn"
+              type="button"
+              class="mt-1.5 inline-flex items-center gap-1 text-xs font-bold bg-sakura hover:bg-strawberry text-berry px-2.5 py-1 rounded-xl border border-peach/40 transition-colors cursor-pointer"
+            >
+              <span>複製地址</span>
+              <span>📋</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="modalPhoneWrap" class="flex items-start gap-2.5 border-t border-strawberry/50 pt-2.5">
+          <span class="text-base shrink-0 mt-0.5">📞</span>
+          <div>
+            <div class="text-xs font-bold text-peachDark">聯絡電話</div>
+            <a id="modalPhoneLink" href="tel:" class="font-bold text-berry hover:text-peachDark underline mt-0.5 inline-block">+81 00-000-0000</a>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2.5 border-t border-strawberry/50 pt-2.5">
+          <span class="text-base shrink-0 mt-0.5">🐾</span>
+          <div>
+            <div class="text-xs font-bold text-peachDark">旅遊小提醒</div>
+            <div id="modalNotes" class="text-berryLight leading-relaxed mt-0.5">備註內容</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+        <a
+          id="modalMapLink"
+          href="https://www.google.com/maps"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 bg-gradient-to-r from-[#FF85A2] to-[#FF6B93] hover:from-[#F06285] hover:to-[#E8507A] text-white font-bold text-sm py-3 px-4 rounded-2xl shadow-cute text-center flex items-center justify-center gap-2 transition-all"
+        >
+          <span>Google 地圖導航</span>
+          <span>🗺️</span>
+        </a>
+        <button
+          id="modalEditSpotBtn"
+          type="button"
+          class="sm:w-28 bg-sakura hover:bg-strawberry text-berry font-bold text-sm py-3 px-3 rounded-2xl border-2 border-strawberry transition-colors cursor-pointer"
+        >
+          ✏️ 編輯
+        </button>
+        <button
+          id="modalCheckBtn"
+          type="button"
+          class="sm:w-32 bg-white hover:bg-sakura text-berry font-bold text-sm py-3 px-3 rounded-2xl border-2 border-strawberry transition-colors cursor-pointer"
+        >
+          標記踩點 🐾
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 新增／編輯單筆行程彈窗 (#spotEditorModal) -->
+  <div id="spotEditorModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-[#6B2D46]/50 backdrop-blur-sm">
+    <div class="relative w-full max-w-lg bg-cream border-4 border-strawberry rounded-3xl p-5 sm:p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+      <button
+        id="closeSpotEditorBtn"
+        type="button"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white hover:bg-peach hover:text-white text-berry font-black flex items-center justify-center border-2 border-strawberry cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <h3 id="spotEditorTitle" class="text-xl font-black text-berry mb-4">✨ 新增行程站點</h3>
+
+      <form id="spotEditorForm" class="space-y-3 text-sm">
+        <input type="hidden" id="editSpotId" />
+        <input type="hidden" id="editSpotOrigDay" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">所屬天數</label>
+            <select id="editSpotDay" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3 py-2 font-bold text-berry">
+              <!-- 動態填充 -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">預計時間</label>
+            <input type="text" id="editSpotTime" placeholder="例：09:30" required class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3 py-2 font-bold text-berry" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-peachDark mb-1">選擇圖示</label>
+          <div class="flex flex-wrap gap-1.5 mb-1.5" id="emojiQuickPicker">
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">📍</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">🏯</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">🍜</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">🥩</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">☕</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">🛍️</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">⛩️</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">🏖️</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">🎡</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">🚗</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">🏨</button>
+            <button type="button" class="emoji-pick w-8 h-8 rounded-xl bg-white border border-strawberry hover:bg-sakura text-base cursor-pointer">✈️</button>
+          </div>
+          <input type="text" id="editSpotIcon" value="📍" maxlength="4" class="w-20 bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-xl px-3 py-1 text-center font-bold text-berry" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-peachDark mb-1">景點／餐廳名稱 *</label>
+          <input type="text" id="editSpotName" placeholder="例：晴空塔／一蘭拉麵" required class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 font-bold text-berry" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">費用標籤（卡片顯示）</label>
+            <input type="text" id="editSpotTicketShort" placeholder="例：免費入場 / 成人 ¥1,000" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3 py-2 text-berry" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">營業時間</label>
+            <input type="text" id="editSpotHours" placeholder="例：10:00–21:00" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3 py-2 text-berry" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-peachDark mb-1">詳細票價／預算說明</label>
+          <input type="text" id="editSpotTicket" placeholder="例：成人 ¥2,000／兒童 ¥1,000" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-peachDark mb-1">詳細地址（用於導航與複製）</label>
+          <input type="text" id="editSpotAddress" placeholder="輸入地址或地標名稱" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-peachDark mb-1">聯絡電話（選填）</label>
+          <input type="text" id="editSpotPhone" placeholder="例：+81 3-1234-5678" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-peachDark mb-1">一句話簡介（卡片顯示）</label>
+          <input type="text" id="editSpotSummary" placeholder="簡短說明這個行程的亮點" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-peachDark mb-1">詳細攻略／小提醒</label>
+          <textarea id="editSpotNotes" rows="3" placeholder="停車資訊、預約編號、必點美食或注意事項..." class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button
+            type="submit"
+            class="flex-1 bg-gradient-to-r from-[#FF85A2] to-[#FF6B93] hover:from-[#F06285] hover:to-[#E8507A] text-white font-black py-3 px-4 rounded-2xl shadow-cute cursor-pointer"
+          >
+            儲存行程 🐾
+          </button>
+          <button
+            type="button"
+            id="cancelSpotEditorBtn"
+            class="px-5 bg-white hover:bg-sakura text-berry font-bold py-3 rounded-2xl border-2 border-strawberry cursor-pointer"
+          >
+            取消
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. 編輯／新增天數彈窗 (#dayEditorModal) -->
+  <div id="dayEditorModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-[#6B2D46]/50 backdrop-blur-sm">
+    <div class="relative w-full max-w-md bg-cream border-4 border-strawberry rounded-3xl p-5 shadow-2xl animate-pop">
+      <button
+        id="closeDayEditorBtn"
+        type="button"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white hover:bg-peach hover:text-white text-berry font-black flex items-center justify-center border-2 border-strawberry cursor-pointer"
+      >
+        ✕
+      </button>
+      <h3 id="dayEditorHeading" class="text-lg font-black text-berry mb-3">📅 編輯天數標題</h3>
+      <form id="dayEditorForm" class="space-y-3 text-sm">
+        <input type="hidden" id="editDayNumber" />
+        <div>
+          <label class="block text-xs font-bold text-peachDark mb-1">當日主題標題</label>
+          <input type="text" id="editDayTitleInput" required placeholder="例：Day 1 (03/10)｜抵達東京、淺草雷門＆晴空塔" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2.5 font-bold text-berry" />
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-peach hover:bg-peachDark text-white font-black py-2.5 rounded-2xl shadow-sm cursor-pointer">
+            確認儲存 🐾
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. 多趟旅程管理＆分享彈窗 (#tripManagerModal) -->
+  <div id="tripManagerModal" class="fixed inset-0 z-[58] hidden items-center justify-center p-4 bg-[#6B2D46]/50 backdrop-blur-sm">
+    <div class="relative w-full max-w-lg bg-cream border-4 border-strawberry rounded-3xl p-5 sm:p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+      <button
+        id="closeTripManagerBtn"
+        type="button"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white hover:bg-peach hover:text-white text-berry font-black flex items-center justify-center border-2 border-strawberry cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <h3 class="text-xl font-black text-berry flex items-center gap-2 mb-4">
+        <span>📂</span>
+        <span>我的旅程管理中心</span>
+      </h3>
+
+      <!-- 已建立的旅程列表 -->
+      <div class="mb-5">
+        <div class="text-xs font-black text-peachDark mb-2">點擊切換旅程：</div>
+        <div id="tripListContainer" class="space-y-2.5">
+          <!-- 動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 建立新旅程表單 -->
+      <div class="bg-white border-2 border-strawberry rounded-3xl p-4 mb-4">
+        <h4 class="text-sm font-black text-berry mb-2.5">✨ 建立全新旅程</h4>
+        <form id="createTripForm" class="space-y-2.5 text-xs sm:text-sm">
+          <input
+            type="text"
+            id="newTripTitle"
+            required
+            placeholder="旅程名稱（例：東京5天4夜購物美食之旅）"
+            class="w-full bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 font-bold text-berry"
+          />
+          <input
+            type="text"
+            id="newTripSubtitle"
+            placeholder="日期與旅伴（例：03/10 – 03/14｜HUA・牛奶 🐾）"
+            class="w-full bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry"
+          />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-peachDark mb-1">旅遊天數</label>
+              <select id="newTripDaysCount" class="w-full bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3 py-2 font-bold text-berry">
+                <option value="1">1 天（一日遊）</option>
+                <option value="2">2 天 1 夜</option>
+                <option value="3">3 天 2 夜</option>
+                <option value="4" selected>4 天 3 夜</option>
+                <option value="5">5 天 4 夜</option>
+                <option value="6">6 天 5 夜</option>
+                <option value="7">7 天 6 夜</option>
+                <option value="8">8 天 7 夜</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-peachDark mb-1">建立方式</label>
+              <select id="newTripMode" class="w-full bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3 py-2 font-bold text-berry">
+                <option value="blank">空白新行程</option>
+                <option value="duplicate">複製目前旅程</option>
+              </select>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-gradient-to-r from-[#FF85A2] to-[#FF6B93] hover:from-[#F06285] hover:to-[#E8507A] text-white font-black py-2.5 px-4 rounded-2xl shadow-cute cursor-pointer"
+          >
+            + 建立並切換到此旅程 🐾
+          </button>
+        </form>
+      </div>
+
+      <!-- 分享與備份（JSON 匯出／匯入） -->
+      <div class="bg-white border-2 border-strawberry rounded-3xl p-4">
+        <h4 class="text-sm font-black text-berry mb-1">📤 分享旅程給旅伴／備份</h4>
+        <p class="text-xs text-berryLight mb-3">可以把目前編輯好的旅程複製成「分享碼」傳給朋友匯入，或貼上朋友傳來的分享碼！</p>
+        <div class="flex flex-wrap gap-2 mb-2.5">
+          <button
+            type="button"
+            id="exportTripJsonBtn"
+            class="flex-1 bg-sakura hover:bg-strawberry text-berry text-xs font-black py-2.5 px-3 rounded-2xl border border-peach/40 cursor-pointer"
+          >
+            📋 複製目前旅程分享碼
+          </button>
+          <button
+            type="button"
+            id="toggleImportBoxBtn"
+            class="flex-1 bg-sakura hover:bg-strawberry text-berry text-xs font-black py-2.5 px-3 rounded-2xl border border-peach/40 cursor-pointer"
+          >
+            📥 貼上分享碼匯入
+          </button>
+        </div>
+        <div id="importJsonBox" class="hidden space-y-2 pt-1">
+          <textarea
+            id="importJsonInput"
+            rows="3"
+            placeholder="在此貼上旅伴傳給你的旅程 JSON 分享碼..."
+            class="w-full bg-sakura/40 border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl p-2.5 text-xs text-berry"
+          ></textarea>
+          <button
+            type="button"
+            id="confirmImportJsonBtn"
+            class="w-full bg-peach hover:bg-peachDark text-white text-xs font-black py-2 rounded-xl cursor-pointer"
+          >
+            確認匯入旅程 🐾
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 編輯旅程基本資料／飯店／航班／緊急電話彈窗 (#infoEditorModal) -->
+  <div id="infoEditorModal" class="fixed inset-0 z-[58] hidden items-center justify-center p-4 bg-[#6B2D46]/50 backdrop-blur-sm">
+    <div class="relative w-full max-w-md bg-cream border-4 border-strawberry rounded-3xl p-5 shadow-2xl animate-pop max-h-[88vh] overflow-y-auto">
+      <button
+        id="closeInfoEditorBtn"
+        type="button"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white hover:bg-peach hover:text-white text-berry font-black flex items-center justify-center border-2 border-strawberry cursor-pointer"
+      >
+        ✕
+      </button>
+      <h3 id="infoEditorHeading" class="text-lg font-black text-berry mb-3">編輯資訊</h3>
+      <form id="infoEditorForm" class="space-y-3 text-sm">
+        <div id="infoEditorFields" class="space-y-2.5"></div>
+        <button type="submit" class="w-full bg-peach hover:bg-peachDark text-white font-black py-2.5 rounded-2xl shadow-sm cursor-pointer">
+          儲存更新 🐾
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. 安裝成手機 APP 教學彈窗 -->
+  <div id="installModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-[#6B2D46]/50 backdrop-blur-sm">
+    <div class="relative w-full max-w-md bg-cream border-4 border-strawberry rounded-3xl p-5 shadow-2xl animate-pop max-h-[88vh] overflow-y-auto">
+      <button
+        id="closeInstallModalBtn"
+        type="button"
+        aria-label="關閉安裝教學"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white hover:bg-peach hover:text-white text-berry font-black flex items-center justify-center border-2 border-strawberry cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <div class="text-center mb-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-sakura border-2 border-peach flex items-center justify-center text-3xl mb-2 shadow-sm">
+          📲
+        </div>
+        <h3 class="text-xl font-black text-berry">把旅遊手冊安裝成手機 APP！</h3>
+        <p class="text-xs text-berryLight mt-1">加入主畫面後，無網址列全螢幕操作，出國沒網路也能離線查看與編輯喵！</p>
+      </div>
+
+      <div id="nativeInstallWrap" class="hidden mb-4">
+        <button
+          id="triggerNativeInstallBtn"
+          type="button"
+          class="w-full bg-gradient-to-r from-[#FF85A2] to-[#FF6B93] text-white font-black text-sm py-3 px-4 rounded-2xl shadow-cute cursor-pointer"
+        >
+          ✨ 立即一鍵安裝到桌面
+        </button>
+      </div>
+
+      <div class="space-y-3 text-left">
+        <div class="bg-white border-2 border-strawberry rounded-2xl p-3.5">
+          <div class="text-xs font-black text-peachDark mb-1">🍎 iPhone / iPad（使用 Safari 開啟）</div>
+          <ol class="text-xs text-berry space-y-1 list-decimal list-inside leading-relaxed">
+            <li>用 <strong>Safari 瀏覽器</strong>打開本網頁</li>
+            <li>點擊底部工具列的 <strong>「分享」圖示（方框＋向上箭頭）</strong></li>
+            <li>往下滑選擇 <strong>「加入主畫面」</strong>，按右上角「新增」即完成！</li>
+          </ol>
+        </div>
+
+        <div class="bg-white border-2 border-strawberry rounded-2xl p-3.5">
+          <div class="text-xs font-black text-peachDark mb-1">🤖 Android（使用 Chrome 開啟）</div>
+          <ol class="text-xs text-berry space-y-1 list-decimal list-inside leading-relaxed">
+            <li>用 <strong>Chrome 瀏覽器</strong>打開本網頁</li>
+            <li>點擊右上角 <strong>「⋮」選單</strong></li>
+            <li>選擇 <strong>「安裝應用程式」</strong> 或 <strong>「加到主畫面」</strong> 即可！</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 複製／操作提示 Toast -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[65] hidden bg-berry text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-lg animate-pop">
+    已複製喵！🐾
+  </div>
+
+  <!-- 商品圖片放大預覽彈窗 -->
+  <div id="shopPreviewModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-[#6B2D46]/50 backdrop-blur-sm">
+    <div class="relative w-full max-w-sm bg-cream border-4 border-strawberry rounded-3xl p-5 shadow-2xl animate-pop text-center">
+      <button
+        id="closeShopPreviewBtn"
+        type="button"
+        aria-label="關閉圖片預覽"
+        class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white hover:bg-peach hover:text-white text-berry font-black flex items-center justify-center border-2 border-strawberry cursor-pointer"
+      >
+        ✕
+      </button>
+      <div id="shopPreviewVisual" class="w-40 h-40 mx-auto my-2 rounded-3xl bg-sakura border-2 border-strawberry flex items-center justify-center overflow-hidden"></div>
+      <h3 id="shopPreviewTitle" class="text-lg font-black text-berry mt-3"></h3>
+      <p id="shopPreviewPlace" class="text-xs font-bold text-peachDark mt-1"></p>
+      <p id="shopPreviewNote" class="text-xs text-berryLight mt-2 bg-white px-3 py-2 rounded-2xl border border-strawberry"></p>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 預設範本：沖繩 4 天 3 夜探險完整資料
+    // ==========================================
+    function createDefaultOkinawaTrip() {
+      return {
+        id: 'trip-okinawa-default',
+        title: '沖繩4天3夜探險',
+        subtitle: '12/21 – 12/24｜HUA・牛奶・阿德 🐾',
+        hotel: {
+          name: 'Minn Naha Miebashi',
+          address: '2 Chome-2-14 Maejima, Naha, Okinawa 900-0016日本',
+          hours: '入住 15:00 後／退房 10:00 前（可提前寄放行李）',
+          phone: '+81 50-3173-6226',
+          notes: '距離單軌「美榮橋站」步行約 5 分鐘，周邊有 24 小時超市與多間餐廳，步行至國際通約 8–10 分鐘。'
+        },
+        flights: [
+          {
+            id: 'fl-1',
+            traveler: '🐱 HUA（去程台北→沖繩／回程沖繩→東京）',
+            detail: '去程：12/21 虎航 IT230 06:35 → 08:55 抵達那霸\n回程：12/24 樂桃 MM506 16:40 → 19:10 抵達東京（國內線航廈）'
+          },
+          {
+            id: 'fl-2',
+            traveler: '🥛 牛奶（台北 ↔ 沖繩）',
+            detail: '去程：12/21 12:45 抵達那霸（建議直接搭單軌到歌町站會合）\n回程：12/24 17:55 出發回台北（國際線航廈）'
+          },
+          {
+            id: 'fl-3',
+            traveler: '🐾 阿德',
+            detail: '12/21 抵達沖繩；12/24 抵達東京'
+          }
+        ],
+        emergency: [
+          { id: 'em-1', label: '🚗 OTS 租車 DFS營業所', phone: '098-860-7700' },
+          { id: 'em-2', label: '🚓 日本報警專線', phone: '110' },
+          { id: 'em-3', label: '🚑 日本救護車／火警', phone: '119' },
+          { id: 'em-4', label: '🇹🇼 駐福岡辦事處急難救助', phone: '092-734-2810' }
+        ],
+        days: [
+          {
+            day: 1,
+            dayTitle: 'Day 1 (12/21)｜抵達會合、OTS取車、美國村＆久茂地燒肉',
+            items: [
+              {
+                id: 'd1-1',
+                time: '08:55',
+                icon: '🛬',
+                name: '那霸機場（HUA 抵達）',
+                ticketShort: '免費入場',
+                ticket: '免費入場（單軌至美榮橋站 ¥320）',
+                summary: 'HUA 06:35 搭乘虎航 IT230，08:55 落地，搭單軌前往市區',
+                address: '150 Kagamizu, Naha, Okinawa 901-0142日本',
+                hours: '機場 24 小時開放（單軌電車 06:00–23:30）',
+                phone: '+81 98-840-1151',
+                notes: '入境領完行李後，直接走連通道到單軌那霸空港站，搭車至「美榮橋站」約 15 分鐘。'
+              },
+              {
+                id: 'd1-2',
+                time: '10:00',
+                icon: '🏨',
+                name: 'Minn Naha Miebashi（寄放行李）',
+                ticketShort: '住客免費寄放',
+                ticket: '住客寄放行李免費（依訂房方案計費）',
+                summary: '美榮橋站步行約 5 分鐘，先寄行李再輕鬆吃早午餐',
+                address: '2 Chome-2-14 Maejima, Naha, Okinawa 900-0016日本',
+                hours: '入住 15:00 後／退房 10:00 前（可提前寄放行李）',
+                phone: '+81 50-3173-6226',
+                notes: '距離美榮橋站步行約 5 分鐘，附近有超商與咖啡廳，寄放完行李可先在市區悠閒吃早午餐。'
+              },
+              {
+                id: 'd1-3',
+                time: '12:45',
+                icon: '🛫',
+                name: '那霸機場（牛奶抵達會合）',
+                ticketShort: '免費入場',
+                ticket: '免費入場（單軌至歌町站 ¥340）',
+                summary: '牛奶 12:45 落地，建議直接帶行李搭單軌到歌町站會合',
+                address: '150 Kagamizu, Naha, Okinawa 901-0142日本',
+                hours: '單軌電車 06:00–23:30',
+                phone: '',
+                notes: '牛奶出關約 13:45，建議直接推行李搭單軌到「歌町站（Omoromachi）」與 HUA、阿德會合取車，省去往返飯店時間！'
+              },
+              {
+                id: 'd1-4',
+                time: '14:30',
+                icon: '🚗',
+                name: 'OTS租車 DFS營業所（歌町站）',
+                ticketShort: '依租車預約方案',
+                ticket: '依租車預約方案計費（建議加購安心險）',
+                summary: '備妥台灣駕照、日文譯本、護照與預約單辦理取車',
+                address: '4 Chome-1 Omoromachi, Naha, Okinawa 900-0006日本',
+                hours: '08:00–19:00',
+                phone: '+81 98-860-7700',
+                notes: '位於 T Plaza 沖繩 DFS 內，取車手續與驗車約需 30–40 分鐘，出發前請先確認車身刮痕並設定中文導航。'
+              },
+              {
+                id: 'd1-5',
+                time: '15:30',
+                icon: '🎡',
+                name: '美濱美國村 (American Village)',
+                ticketShort: '免費入場・免費停車',
+                ticket: '免費入場（園區周邊設有多處免費停車場）',
+                summary: '異國風海濱商場、彩色建築拍照與看日落絕佳地點',
+                address: 'Mihama, Chatan, Nakagami District, Okinawa 904-0115日本',
+                hours: '10:00–22:00（依各店鋪略有不同）',
+                phone: '+81 98-926-4455',
+                notes: '取完車直接北上約 35–40 分鐘抵達！建議先逛 Depot Island 沿海岸散步看夕陽，約 19:15 啟程回那霸避免塞車。'
+              },
+              {
+                id: 'd1-6',
+                time: '17:00',
+                icon: '🌮',
+                name: 'Taco Rice Cafe Kijimuna（美國村店）',
+                ticketShort: '餐點約 ¥900～¥1,300',
+                ticket: '免費入場（歐姆蛋塔可飯餐點約 ¥900～¥1,300/份）',
+                summary: '美國村超人氣歐姆蛋塔可飯！滑嫩蛋包搭配微辣肉醬超涮嘴',
+                address: '9-1 Mihama, Chatan, Nakagami District, Okinawa 904-0115日本（Depot Island C棟 2樓）',
+                hours: '11:00–22:00（最後點餐 21:30）',
+                phone: '+81 98-989-5100',
+                notes: '位於 Depot Island C 棟 2 樓，招牌「歐姆蛋塔可飯（Omu-Taco）」可自由選擇辣度與配料。因為晚上 20:20 還要吃燒肉，建議點 1～2 份分食墊胃喵！'
+              },
+              {
+                id: 'd1-7',
+                time: '20:20',
+                icon: '🥩',
+                name: '炭火燒肉ぶち 久茂地本店',
+                ticketShort: '晚餐約 ¥4,000～¥6,000',
+                ticket: '依點餐消費（人均約 ¥4,000～¥6,000）',
+                summary: '已預約 20:20！先回飯店停車再步行前往最輕鬆',
+                address: '2 Chome-12-21 Kumoji, Naha, Okinawa 900-0015日本',
+                hours: '17:00–24:00（最後點餐 23:00／週三公休）',
+                phone: '+81 98-943-2929',
+                notes: '距離 Minn Naha Miebashi 步行約 6 分鐘，建議先把車停回飯店附近再散步來吃，小酌也不怕！'
+              },
+              {
+                id: 'd1-8',
+                time: '22:00',
+                icon: '🛒',
+                name: 'MaxValu 牧志店 / 松山店（24H超市）',
+                ticketShort: '免費入場',
+                ticket: '免費入場（依採買消費）',
+                summary: '24 小時營業超市，採買隔天早餐、飲料、水果與零食',
+                address: '2 Chome-10-1 Makishi, Naha, Okinawa 900-0013日本',
+                hours: '24 小時營業',
+                phone: '+81 98-860-5500',
+                notes: '吃完燒肉散步去牧志店（或開車順路去松山店），補齊沖繩限定啤酒、零食與隔天車上飲料。'
+              }
+            ]
+          },
+          {
+            day: 2,
+            dayTitle: 'Day 2 (12/22)｜飯糰早餐、美麗海、福木林道、黑糖牛奶、古宇利島＆國際通',
+            items: [
+              {
+                id: 'd2-1',
+                time: '08:00',
+                icon: '🍙',
+                name: 'Pork Tamago Onigiri 牧志市場店（豬肉蛋飯糰）',
+                ticketShort: '飯糰約 ¥450～¥800',
+                ticket: '免費入場（單顆飯糰約 ¥450～¥800）',
+                summary: '08:00 從飯店出發！先買熱騰騰沖繩豬肉蛋飯糰帶上車吃',
+                address: '2 Chome-8-35 Matsuo, Naha, Okinawa 900-0014日本',
+                hours: '07:00–20:00',
+                phone: '+81 98-867-9550',
+                notes: '08:00 從 Minn Naha Miebashi 出發開車約 5 分鐘即達附近！建議停在周邊收費停車格快閃外帶，買完立刻上高速公路前往水族館！'
+              },
+              {
+                id: 'd2-2',
+                time: '10:00',
+                icon: '🦈',
+                name: '沖繩美麗海水族館',
+                ticketShort: '成人 ¥2,180',
+                ticket: '成人 ¥2,180／高中生 ¥1,440／國中小 ¥710／未滿6歲免費',
+                summary: '買完飯糰北上約 1.5–2 小時抵達，看黑潮之海與海豚秀',
+                address: '424 Ishikawa, Motobu, Kunigami District, Okinawa 905-0206日本',
+                hours: '08:30–18:30（最後入館 17:30）',
+                phone: '+81 980-48-3748',
+                notes: '車停海洋博公園 P7 立體停車場（免費）離水族館最近！建議停留約 2.5–3 小時。'
+              },
+              {
+                id: 'd2-3',
+                time: '13:00',
+                icon: '🌳',
+                name: '備瀨福木林道 (Bise-Fukugi Tree Road)',
+                ticketShort: '免費散步',
+                ticket: '免費散步（租腳踏車約 ¥500/小時，停車約 ¥500）',
+                summary: '距離水族館車程僅 5 分鐘，綠意盎然的療癒林蔭步道',
+                address: '389 Bise, Motobu, Kunigami District, Okinawa 905-0207日本',
+                hours: '24 小時開放（周邊店鋪約 10:00–17:00）',
+                phone: '+81 980-47-2700',
+                notes: '可在入口處租借腳踏車騎行到備瀨崎海岸看海，並在附近享用沖繩麵或海景午餐。'
+              },
+              {
+                id: 'd2-4',
+                time: '14:15',
+                icon: '🧋',
+                name: 'The Sinmay（現刨生黑糖牛奶）',
+                ticketShort: '飲品約 ¥600～¥850',
+                ticket: '免費入場（現刨生黑糖牛奶等飲品約 ¥600～¥850，附免費停車場）',
+                summary: '備瀨往古宇利島必經順路！現場刨整塊沖繩生黑糖超療癒',
+                address: '292-2 Tamashiro, Nakijin, Kunigami District, Okinawa 905-0426日本',
+                hours: '10:00–16:30（最後點餐 16:20）',
+                phone: '+81 980-43-0953',
+                notes: '點「冰飲」才能看到店員現場現刨整塊黑糖的畫面（熱飲不會現刨喔），且店內不收信用卡，記得準備現金或電子支付！'
+              },
+              {
+                id: 'd2-5',
+                time: '15:15',
+                icon: '🌉',
+                name: '古宇利島（跨海大橋＆心形岩）',
+                ticketShort: '免費上島',
+                ticket: '免費上島（古宇利海洋塔成人 ¥1,000，心形岩停車 ¥100–¥300）',
+                summary: '兜風橫越絕美古宇利大橋，品嚐人氣蒜香蝦蝦飯',
+                address: 'Kouri, Nakijin, Kunigami District, Okinawa 905-0406日本',
+                hours: '全天開放（KOURI SHRIMP 11:00–17:00）',
+                phone: '+81 980-56-2256',
+                notes: '最晚建議 17:00 左右啟程往南開，回程沿途順道去浦添吃晚餐剛剛好。'
+              },
+              {
+                id: 'd2-6',
+                time: '17:30',
+                icon: '🍔',
+                name: 'A&W 牧港店 (A&W Makiminato Store)',
+                ticketShort: '套餐約 ¥900～¥1,400',
+                ticket: '免費入場（漢堡套餐約 ¥900～¥1,400，附免費停車場）',
+                summary: '沖繩必吃超復古美式漢堡！大口吃捲捲薯條與麥根沙士',
+                address: '4 Chome-9-1 Makiminato, Urasoe, Okinawa 901-2131日本',
+                hours: '06:00–02:00',
+                phone: '+81 98-876-6081',
+                notes: '必點 The A&W Burger、捲捲薯條（Curly Fries）與內用可免費續杯的 Root Beer！'
+              },
+              {
+                id: 'd2-7',
+                time: '19:30',
+                icon: '🛍️',
+                name: '那霸國際通 (Kokusai-dori)',
+                ticketShort: '免費逛街',
+                ticket: '免費逛街（依個人購物消費）',
+                summary: 'A&W 吃完開回飯店停車（約 15 分鐘），步行逛國際通',
+                address: 'Makishi, Naha, Okinawa 900-0013日本',
+                hours: '多數店家營業至 22:00–23:00',
+                phone: '',
+                notes: '飯店步行至國際通約 8–10 分鐘，可一次買齊紅芋塔、雪鹽金楚摳與藥妝伴手禮。'
+              }
+            ]
+          },
+          {
+            day: 3,
+            dayTitle: 'Day 3 (12/23)｜琉球御膳早餐、波上宮參拜、水果塔、PARCO CITY＆深夜拉麵',
+            items: [
+              {
+                id: 'd3-1',
+                time: '09:00',
+                icon: '🍱',
+                name: 'Ryukyu Obanzai Tsukaya（琉球おばんざい つかや）',
+                ticketShort: '約 ¥1,200～¥1,800/人',
+                ticket: '依餐點消費（琉球御膳、大東壽司等約 ¥1,200～¥1,800/人，無專用停車場）',
+                summary: '09:00 開門就吃如寶石盒般繽紛的沖繩家常小菜御膳早餐！',
+                address: '2 Chome-24-8 Matsuo, Naha, Okinawa 900-0014日本',
+                hours: '09:00–15:30（最後點餐 15:00）／17:00–22:00（週日公休）',
+                phone: '+81 80-6492-7927',
+                notes: '距離 Minn Naha Miebashi 步行約 10 分鐘、開車僅約 5 分鐘！開車前往可停附近收費停車場；吃完剛好開車去波上宮參拜！'
+              },
+              {
+                id: 'd3-2',
+                time: '10:30',
+                icon: '⛩️',
+                name: '波上宮 (Naminoue Shrine)',
+                ticketShort: '免費參拜',
+                ticket: '免費參拜（御守約 ¥800～¥1,500）',
+                summary: '佇立在珊瑚礁懸崖上的琉球八社之首，求健康與交通平安御守',
+                address: '1 Chome-25-11 Wakasa, Naha, Okinawa 900-0031日本',
+                hours: '24 小時參拜（社務所授與所 09:00–17:00）',
+                phone: '+81 98-868-3697',
+                notes: '從 Ryukyu Obanzai Tsukaya 開車過去只要約 10 分鐘！旁邊就是波之上海灘，早上光線拍照最美。'
+              },
+              {
+                id: 'd3-3',
+                time: '13:00',
+                icon: '🍓',
+                name: 'oHacorte 港川店（水果塔專賣店）',
+                ticketShort: '水果塔約 ¥750～¥1,000',
+                ticket: '免費入場（手工水果塔約 ¥750～¥1,000/個）',
+                summary: '藏身港川外人住宅的夢幻白色小屋，必吃季節限定新鮮水果塔',
+                address: '2 Chome-17-1 Minatogawa, Urasoe, Okinawa 901-2134日本（#18號小屋）',
+                hours: '10:30–19:00',
+                phone: '+81 98-875-2129',
+                notes: '位於港川外人住宅區 #18 號小屋，招牌「幸福檸檬蛋糕」也很適合當伴手禮！周邊設有付費停車場。'
+              },
+              {
+                id: 'd3-4',
+                time: '15:00',
+                icon: '🏬',
+                name: '浦添西海岸 PARCO CITY',
+                ticketShort: '免費入場・免費停車',
+                ticket: '免費入場（超過 4,000 個免費停車位）',
+                summary: '沖繩規模最大海景購物中心，品牌齊全且海景美食街超好逛',
+                address: '3 Chome-1-1 Irijima, Urasoe, Okinawa 901-2123日本',
+                hours: '10:00–22:00（餐廳多營業至 22:00–23:00）',
+                phone: '+81 98-871-1120',
+                notes: '超過 250 間店鋪（Uniqlo、GU、ABC-MART、3COINS、藥妝與精品應有盡有），逛街吃晚餐一站搞定！'
+              },
+              {
+                id: 'd3-5',
+                time: '21:30',
+                icon: '🍜',
+                name: 'ラーメンちゃんや（Ramen Chanya）',
+                ticketShort: '拉麵約 ¥850～¥1,200',
+                ticket: '免費入場（拉麵與煎餃約 ¥850～¥1,200/人）',
+                summary: '國際通巷弄裡的深夜人氣拉麵！回飯店停好車再散步來吃宵夜',
+                address: '1 Chome-2-30 Makishi, Naha, Okinawa 900-0013日本',
+                hours: '週一至週四 20:00–02:00／週五至週六 20:00–04:00（週日公休）',
+                phone: '+81 98-863-5078',
+                notes: '逛完 PARCO CITY 先把車開回飯店停好，散步約 8 分鐘即可抵達！招牌味噌拉麵與煎餃超美味。'
+              }
+            ]
+          },
+          {
+            day: 4,
+            dayTitle: 'Day 4 (12/24)｜首里城巡禮、達摩寺祈福、還車＆機場免稅店採買',
+            items: [
+              {
+                id: 'd4-1',
+                time: '09:00',
+                icon: '🏯',
+                name: '首里城公園 (Shurijo Castle)',
+                ticketShort: '付費區成人 ¥1,000',
+                ticket: '付費區成人 ¥1,000／高中生 ¥760／國中小 ¥370／未滿6歲免費（守禮門等外圍免費；停車 ¥400/次）',
+                summary: '正殿 2026/11/23 重新開放！參觀內部需事前預約',
+                address: '1 Chome-2 Shurikinjocho, Naha, Okinawa 903-0815日本',
+                hours: '免費區 08:00–18:30／付費區 08:30–18:00（冬季時段）',
+                phone: '+81 98-886-2020',
+                notes: '正殿已於 2026/11/23 重新開放！參觀正殿內部須事前於網路預約時段且需脫鞋。'
+              },
+              {
+                id: 'd4-daruma',
+                time: '11:00',
+                icon: '🏮',
+                name: '達摩寺（西来院 達磨寺）',
+                ticketShort: '免費參拜',
+                ticket: '免費參拜（達摩御守、達摩詩籤、御朱印約 ¥500～¥1,500）',
+                summary: '距離首里城僅 3 分鐘車程！滿牆超可愛達摩不倒翁與限定御朱印',
+                address: '1 Chome-5-1 Shuriakatacho, Naha, Okinawa 903-0813日本',
+                hours: '07:00–18:00（社務所與御朱印約 09:00–17:00）',
+                phone: '+81 98-884-1077',
+                notes: '就在首里城旁邊（開車約 3 分鐘），境內設有免費停車場！推薦抽迷你達摩詩籤與透明御守。'
+              },
+              {
+                id: 'd4-2',
+                time: '14:30',
+                icon: '⛽',
+                name: 'OTS租車 DFS營業所（還車）',
+                ticketShort: '加滿油還車',
+                ticket: '還車前加滿油（依實際油資計費）',
+                summary: '預留 20～30 分鐘加油留收據，搭單軌 20 分鐘到機場',
+                address: '4 Chome-1 Omoromachi, Naha, Okinawa 900-0006日本',
+                hours: '08:00–19:00',
+                phone: '+81 98-860-7700',
+                notes: '預留 20～30 分鐘於附近加油並保留收據，還車後從歌町站搭單軌約 20 分鐘即可抵達那霸機場。'
+              },
+              {
+                id: 'd4-3',
+                time: '15:30',
+                icon: '🎁',
+                name: '那霸機場＆免稅店採買',
+                ticketShort: '免費入場',
+                ticket: '免費入場（依購物消費）',
+                summary: '留意國內線（飛東京）與國際線（飛台北）不同航廈',
+                address: '150 Kagamizu, Naha, Okinawa 901-0142日本',
+                hours: '商店多為 07:00–20:30（免稅店依航班時間）',
+                phone: '',
+                notes: 'HUA 16:40 飛東京（國內線）、牛奶 17:55 飛台北（國際線），別忘了去國內線 2 樓找「沖繩 under the sea 玻璃杯」喵！'
+              }
+            ]
+          }
+        ],
+        shoppingList: [
+          {
+            id: 'shop-default-1',
+            name: '沖繩 under the sea 玻璃杯',
+            place: '那霸機場 2F（國內線伴手禮區）',
+            note: '建議手提上飛機，請店員加強氣泡紙防撞包裝喵！',
+            svgType: 'glass',
+            imgUrl: '',
+            bought: false
+          },
+          {
+            id: 'shop-default-2',
+            name: '透明御守、小達摩',
+            place: '達摩寺（西来院 達磨寺）',
+            note: 'Day 4 首里城旁參拜順買，超可愛迷你達摩詩籤與透明御守喵！',
+            svgType: 'daruma',
+            imgUrl: '',
+            bought: false
+          },
+          {
+            id: 'shop-default-3',
+            name: '京喚羽系列髮品',
+            place: 'PARCO CITY 二樓 or 唐吉軻德',
+            note: 'Day 3 下午逛 PARCO CITY 二樓美妝選物區，或晚上國際通唐吉軻德比價入手！',
+            svgType: 'haircare',
+            imgUrl: '',
+            bought: false
+          },
+          {
+            id: 'shop-default-4',
+            name: '沖繩海帶芽',
+            place: 'PARCO CITY 一樓超市（San-A Food Market）',
+            note: 'Day 3 逛完 PARCO CITY 到一樓 San-A 超市採買，輕巧好帶回台灣！',
+            svgType: 'seaweed',
+            imgUrl: '',
+            bought: false
+          },
+          {
+            id: 'shop-default-5',
+            name: '堀西萬能調味粉 沖繩香檬口味（ほりにし シークヮーサー）',
+            place: 'PARCO CITY 一樓超市（San-A Food Market）',
+            note: '沖繩限定香檬風味！烤肉、炸物、炒菜百搭神級調味料，記得放托運行李喵！',
+            svgType: 'spice',
+            imgUrl: '',
+            bought: false
+          },
+          {
+            id: 'shop-default-6',
+            name: '透明御守 (若有時間)',
+            place: 'iias 沖繩豐崎',
+            note: '備案行程：位於豐崎海濱，靠近機場與 Outlet，若有空檔可順遊採買！',
+            svgType: 'omamori',
+            imgUrl: '',
+            bought: false
+          },
+          {
+            id: 'shop-default-7',
+            name: '黛安芬 (若有時間)',
+            place: '沖繩 ASHIBINAA Outlet',
+            note: '備案行程：就在 iias 沖繩豐崎正對面，品牌款式齊全且常有折扣優惠！',
+            svgType: 'outlet',
+            imgUrl: '',
+            bought: false
+          }
+        ],
+        checkedIds: []
+      };
+    }
+
+    // ==========================================
+    // 2. 實用旅遊常用語資料庫（含自訂常用語支援）
+    // ==========================================
+    const defaultPhraseData = [
+      {
+        category: 'hotel',
+        categoryLabel: '🏨 飯店住宿',
+        phrases: [
+          {
+            zh: '不好意思，我要辦理入住，預約名字是＿＿。',
+            jp: 'すみません、チェックインをお願いします。予約した＿＿です。',
+            romaji: 'Sumimasen, chekku-in o onegai shimasu. Yoyaku shita __ desu.',
+            lang: 'ja-JP',
+            tip: '報到時把護照跟訂房編號一起遞給櫃檯最方便！'
+          },
+          {
+            zh: '請問入住前（或退房後）可以寄放行李嗎？',
+            jp: 'チェックイン前（チェックアウト後）に荷物を預かってもらえますか？',
+            romaji: 'Chekku-in mae (Chekku-auto go) ni nimotsu o azukatte moraemasu ka?',
+            lang: 'ja-JP',
+            tip: '剛抵達還沒到入住時間時寄放行李必備！'
+          },
+          {
+            zh: '請問附近有推薦的投幣式停車場嗎？',
+            jp: '近くにコインパーキングはありますか？',
+            romaji: 'Chikaku ni koin pākingu wa arimasu ka?',
+            lang: 'ja-JP',
+            tip: '市區晚上停車時可直接詢問櫃檯附近合作的停車場。'
+          },
+          {
+            zh: '不好意思，可以多給我們兩條毛巾嗎？',
+            jp: 'すみません、タオルを2枚追加でいただけますか？',
+            romaji: 'Sumimasen, taoru o ni-mai tsuika de itadakemasu ka?',
+            lang: 'ja-JP',
+            tip: '把數字換成 1枚 (ichi-mai) / 3枚 (san-mai) 即可調整數量。'
+          }
+        ]
+      },
+      {
+        category: 'car',
+        categoryLabel: '🚗 租車＆加油',
+        phrases: [
+          {
+            zh: '我有預約租車，這是我的護照、駕照和日文譯本。',
+            jp: 'レンタカーを予約しています。パスポートと免許証、翻訳文です。',
+            romaji: 'Rentakā o yoyaku shite imasu. Pasupōto to menkyoshō, hon’yakubun desu.',
+            lang: 'ja-JP',
+            tip: '在租車櫃檯直接把三寶（護照、台灣駕照、日文譯本）交給人員。'
+          },
+          {
+            zh: '請問導航可以幫忙設定成中文嗎？',
+            jp: 'カーナビを中国語に設定してもらえますか？',
+            romaji: 'Kānabi o chūgokugo ni settei shite moraemasu ka?',
+            lang: 'ja-JP',
+            tip: '驗車上路前請工作人員幫忙切換語言最安心！'
+          },
+          {
+            zh: '請幫我加「一般無鉛汽油（Regular）」加滿，謝謝。',
+            jp: 'レギュラー満タンでお願いします。',
+            romaji: 'Regyurā mantan de onegai shimasu.',
+            lang: 'ja-JP',
+            tip: '日本一般租賃小客車都是加紅色油槍的 Regular（レギュラー）。'
+          },
+          {
+            zh: '請給我加油收據（還車時需要確認）。',
+            jp: 'レシートをください。',
+            romaji: 'Reshīto o kudasai.',
+            lang: 'ja-JP',
+            tip: '還車前加滿油一定要拿收據給工作人員檢查！'
+          }
+        ]
+      },
+      {
+        category: 'dining',
+        categoryLabel: '🍽️ 餐廳吃飯',
+        phrases: [
+          {
+            zh: '我們有三位，現在有位子嗎？',
+            jp: '3名です。今、席は空いていますか？',
+            romaji: 'San-mei desu. Ima, seki wa aite imasu ka?',
+            lang: 'ja-JP',
+            tip: '進餐廳時直接比人數並說這句！'
+          },
+          {
+            zh: '我有預約晚上 8 點 20 分，名字是＿＿。',
+            jp: '20時20分に予約した＿＿です。',
+            romaji: 'Ni-jū-ji ni-juppun ni yoyaku shita __ desu.',
+            lang: 'ja-JP',
+            tip: '預約餐廳報到專用！'
+          },
+          {
+            zh: '請問有中文菜單或圖片菜單嗎？',
+            jp: '中国語のメニュー、または写真付きのメニューはありますか？',
+            romaji: 'Chūgokugo no menyū, matawa shashin-tsuki no menyū wa arimasu ka?',
+            lang: 'ja-JP',
+            tip: '日本觀光區多數餐廳都有提供中文或附照片的菜單。'
+          },
+          {
+            zh: '不好意思，我要點餐（要這一個和這一個）。',
+            jp: 'すみません、注文をお願いします。これとこれをください。',
+            romaji: 'Sumimasen, chūmon o onegai shimasu. Kore to kore o kudasai.',
+            lang: 'ja-JP',
+            tip: '指著菜單圖片說「Kore（這個）」是最萬用的點餐神句！'
+          },
+          {
+            zh: '麻煩幫我們結帳，請問可以刷卡嗎？',
+            jp: 'お会計をお願いします。クレジットカードは使えますか？',
+            romaji: 'Okaikei o onegai shimasu. Kurejitto kādo wa tsukaemasu ka?',
+            lang: 'ja-JP',
+            tip: '部分拉麵店或小攤販只收現金，結帳前先問一句最保險。'
+          }
+        ]
+      }
+    ];
+
+    const catTips = [
+      '點擊左上角「📂」可以隨時建立多趟新旅程喵！✈️',
+      '點進任何行程卡片，按「✏️ 編輯」就能自由修改時間與內容喵！',
+      '開啟「✏️ 編輯行程」模式，可以直接調整景點順序或新增天數喵！',
+      '在「📂 旅程管理中心」可以把整趟旅程複製成分享碼傳給旅伴喵！📤',
+      '12月日本早晚涼涼的，記得帶件保暖防風外套喵！🧥',
+      '右駕地區轉彎記得「左小彎、右大彎」喵！🚗'
+    ];
+
+    // ==========================================
+    // 3. 多旅程狀態管理 (Storage & Migration)
+    // ==========================================
+    const STORAGE_KEY_APP_V2 = 'cat_travel_app_v2';
+    const STORAGE_KEY_CUSTOM_PHRASES = 'cat_travel_custom_phrases_v1';
+
+    let appState = null;
+    try {
+      appState = JSON.parse(localStorage.getItem(STORAGE_KEY_APP_V2) || 'null');
+    } catch (e) {
+      appState = null;
+    }
+
+    if (!appState || !Array.isArray(appState.trips) || appState.trips.length === 0) {
+      // 首次升級：無縫繼承舊版沖繩進度與購物清單
+      const okinawaTrip = createDefaultOkinawaTrip();
+      try {
+        const oldChecks = JSON.parse(localStorage.getItem('okinawa_cat_trip_checked_v1') || '[]');
+        if (Array.isArray(oldChecks)) okinawaTrip.checkedIds = oldChecks;
+        const oldShop = JSON.parse(localStorage.getItem('okinawa_cat_trip_shopping_v1') || 'null');
+        if (Array.isArray(oldShop) && oldShop.length > 0) {
+          const existingIds = new Set(oldShop.map(i => i.id));
+          const missing = okinawaTrip.shoppingList.filter(i => !existingIds.has(i.id));
+          okinawaTrip.shoppingList = [...oldShop, ...missing];
+        }
+      } catch (e) {}
+
+      appState = {
+        activeTripId: okinawaTrip.id,
+        trips: [okinawaTrip]
+      };
+      localStorage.setItem(STORAGE_KEY_APP_V2, JSON.stringify(appState));
+    }
+
+    let customPhrases = [];
+    try {
+      customPhrases = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_PHRASES) || '[]');
+    } catch (e) {
+      customPhrases = [];
+    }
+
+    function saveAppState() {
+      localStorage.setItem(STORAGE_KEY_APP_V2, JSON.stringify(appState));
+    }
+
+    function saveCustomPhrases() {
+      localStorage.setItem(STORAGE_KEY_CUSTOM_PHRASES, JSON.stringify(customPhrases));
+    }
+
+    function getActiveTrip() {
+      let trip = appState.trips.find(t => t.id === appState.activeTripId);
+      if (!trip) {
+        trip = appState.trips[0];
+        appState.activeTripId = trip.id;
+        saveAppState();
+      }
+      return trip;
+    }
+
+    let currentAppTab = 'itinerary';
+    let currentFilter = 'all';
+    let currentPhraseCat = 'all';
+    let isEditMode = false;
+    let currentModalItem = null;
+    let currentModalDayNum = null;
+    let editingShopImageId = null;
+    let pendingDeleteTripId = null;
+    let pendingDeleteSpotId = null;
+    let pendingDeleteDayNum = null;
+
+    // ==========================================
+    // 4. DOM 元素參照與工具函式
+    // ==========================================
+    const itineraryContainer = document.getElementById('itineraryContainer');
+    const progressText = document.getElementById('progressText');
+    const progressBar = document.getElementById('progressBar');
+    const detailModal = document.getElementById('detailModal');
+    const toastEl = document.getElementById('toast');
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2300);
+    }
+
+    function copyText(text, successMsg = '已複製喵！🐾') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('複製失敗，請手動選取喵 😿');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function speakText(text, lang = 'ja-JP') {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀喵 😿');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang || 'ja-JP';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+      showToast('正在朗讀語音發音 🔊');
+    }
+
+    // ==========================================
+    // 5. 頂部標題、分頁與進度渲染
+    // ==========================================
+    function renderHeaderAndTabs() {
+      const trip = getActiveTrip();
+      document.title = `${trip.title}｜喵喵旅遊手冊`;
+      document.getElementById('tripSwitcherLabel').textContent = trip.title;
+      document.getElementById('headerTripTitle').textContent = trip.title;
+      document.getElementById('headerTripSubtitle').textContent = trip.subtitle || '點擊右側 ✏️ 設定旅遊日期與旅伴';
+      document.getElementById('headerHotelName').textContent = trip.hotel?.name || '尚未設定住宿飯店';
+
+      // 更新編輯模式按鈕樣式
+      const editBtn = document.getElementById('toggleEditModeBtn');
+      const editLabel = document.getElementById('editModeLabel');
+      if (isEditMode) {
+        editBtn.className = 'shrink-0 inline-flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-xl border-2 transition-all cursor-pointer bg-peach text-white border-peach shadow-sm';
+        editLabel.textContent = '完成編輯 ✓';
+      } else {
+        editBtn.className = 'shrink-0 inline-flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-xl border-2 transition-all cursor-pointer bg-sakura hover:bg-strawberry text-berry border-strawberry';
+        editLabel.textContent = '編輯行程';
+      }
+
+      // 動態生成天數分頁列
+      const tabsContainer = document.getElementById('dayTabsContainer');
+      const validDayNums = trip.days.map(d => String(d.day));
+      if (currentFilter !== 'all' && !validDayNums.includes(String(currentFilter))) {
+        currentFilter = 'all';
+      }
+
+      let tabsHtml = `
+        <button data-day="all" class="cat-tab ${currentFilter === 'all' ? 'active bg-peach text-white shadow-sm' : 'text-berry hover:bg-sakura'} flex-1 min-w-[58px] py-2 px-2.5 rounded-2xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap">
+          全部
+        </button>
+      `;
+
+      trip.days.forEach(d => {
+        const isActive = String(currentFilter) === String(d.day);
+        // 嘗試從標題擷取日期括號如 (12/21)
+        const dateMatch = d.dayTitle.match(/\(([^)]+)\)/);
+        const shortLabel = dateMatch ? `Day ${d.day} (${dateMatch[1]})` : `Day ${d.day}`;
+        tabsHtml += `
+          <button data-day="${d.day}" class="cat-tab ${isActive ? 'active bg-peach text-white shadow-sm' : 'text-berry hover:bg-sakura'} flex-1 min-w-[84px] py-2 px-2.5 rounded-2xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap">
+            ${escapeHtml(shortLabel)}
+          </button>
+        `;
+      });
+
+      tabsContainer.innerHTML = tabsHtml;
+    }
+
+    function updateProgress() {
+      const trip = getActiveTrip();
+      const checkedSet = new Set(trip.checkedIds || []);
+      const totalItems = trip.days.reduce((acc, day) => acc + day.items.length, 0);
+      const validChecked = [...checkedSet].filter(id =>
+        trip.days.some(d => d.items.some(i => i.id === id))
+      ).length;
+      const pct = totalItems > 0 ? Math.round((validChecked / totalItems) * 100) : 0;
+      progressText.textContent = `${validChecked} / ${totalItems}`;
+      progressBar.style.width = `${pct}%`;
+
+      const unboughtCount = (trip.shoppingList || []).filter(i => !i.bought).length;
+      const shopBadge = document.getElementById('shopNavBadge');
+      if (shopBadge) {
+        if (unboughtCount > 0) {
+          shopBadge.textContent = unboughtCount;
+          shopBadge.classList.remove('hidden');
+        } else {
+          shopBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function switchAppTab(tabName) {
+      currentAppTab = tabName;
+      document.querySelectorAll('.app-nav-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-app-tab') === tabName;
+        if (isTarget) {
+          btn.classList.add('text-peachDark', 'bg-sakura/80', 'font-black');
+          btn.classList.remove('text-berryLight', 'hover:bg-sakura/50', 'font-bold');
+        } else {
+          btn.classList.remove('text-peachDark', 'bg-sakura/80', 'font-black');
+          btn.classList.add('text-berryLight', 'hover:bg-sakura/50', 'font-bold');
+        }
+      });
+
+      const progressCard = document.getElementById('progressCard');
+      const daySubNav = document.getElementById('daySubNav');
+      if (tabName === 'itinerary') {
+        progressCard.classList.remove('hidden');
+        daySubNav.classList.remove('hidden');
+      } else {
+        progressCard.classList.add('hidden');
+        daySubNav.classList.add('hidden');
+      }
+
+      renderContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setDayFilter(dayVal) {
+      currentFilter = String(dayVal);
+      renderHeaderAndTabs();
+      renderContent();
+    }
+
+    function toggleCheck(id, e) {
+      if (e) e.stopPropagation();
+      const trip = getActiveTrip();
+      const checkedSet = new Set(trip.checkedIds || []);
+      if (checkedSet.has(id)) {
+        checkedSet.delete(id);
+        showToast('已取消踩點標記 🐾');
+      } else {
+        checkedSet.add(id);
+        showToast('踩點成功！蓋上肉球印章 🐾✨');
+      }
+      trip.checkedIds = [...checkedSet];
+      saveAppState();
+      updateProgress();
+      renderContent();
+      if (currentModalItem && currentModalItem.id === id) {
+        updateModalCheckButton(id);
+      }
+    }
+
+    function updateModalCheckButton(id) {
+      const trip = getActiveTrip();
+      const btn = document.getElementById('modalCheckBtn');
+      const isChecked = (trip.checkedIds || []).includes(id);
+      if (isChecked) {
+        btn.textContent = '已踩點 ✓';
+        btn.className = 'sm:w-32 bg-peach text-white font-bold text-sm py-3 px-3 rounded-2xl border-2 border-peach transition-colors cursor-pointer';
+      } else {
+        btn.textContent = '標記踩點 🐾';
+        btn.className = 'sm:w-32 bg-white hover:bg-sakura text-berry font-bold text-sm py-3 px-3 rounded-2xl border-2 border-strawberry transition-colors cursor-pointer';
+      }
+    }
+
+    // ==========================================
+    // 6. 彈窗控制 (詳情、行程編輯、天數編輯、旅程管理)
+    // ==========================================
+    function openModal(item, dayLabel, dayNum = null) {
+      currentModalItem = item;
+      currentModalDayNum = dayNum;
+      document.getElementById('modalDayBadge').textContent = dayLabel;
+      document.getElementById('modalTimeBadge').textContent = item.time || '全天';
+      document.getElementById('modalTitle').textContent = `${item.icon || '📍'} ${item.name}`;
+      document.getElementById('modalTicket').textContent = item.ticket || item.ticketShort || '免費入場';
+      document.getElementById('modalHours').textContent = item.hours || '依現場公告';
+      document.getElementById('modalAddress').textContent = item.address || '尚未填寫地址';
+      document.getElementById('modalNotes').textContent = item.notes || '無額外備註';
+
+      const phoneWrap = document.getElementById('modalPhoneWrap');
+      const phoneLink = document.getElementById('modalPhoneLink');
+      if (item.phone) {
+        phoneWrap.classList.remove('hidden');
+        phoneLink.textContent = item.phone;
+        phoneLink.href = `tel:${item.phone.replace(/\s+/g, '')}`;
+      } else {
+        phoneWrap.classList.add('hidden');
+      }
+
+      const mapQuery = encodeURIComponent(`${item.name} ${item.address || ''}`.trim());
+      document.getElementById('modalMapLink').href = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+
+      const checkBtn = document.getElementById('modalCheckBtn');
+      const editBtn = document.getElementById('modalEditSpotBtn');
+      if (item.id === 'hotel-main') {
+        checkBtn.classList.add('hidden');
+        editBtn.textContent = '✏️ 改飯店';
+      } else {
+        checkBtn.classList.remove('hidden');
+        editBtn.textContent = '✏️ 編輯';
+        updateModalCheckButton(item.id);
+      }
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      detailModal.classList.add('hidden');
+      detailModal.classList.remove('flex');
+      document.body.style.overflow = '';
+      currentModalItem = null;
+      currentModalDayNum = null;
+    }
+
+    function openSpotEditor(dayNum, item = null) {
+      const trip = getActiveTrip();
+      const daySelect = document.getElementById('editSpotDay');
+      daySelect.innerHTML = trip.days.map(d =>
+        `<option value="${d.day}" ${Number(d.day) === Number(dayNum) ? 'selected' : ''}>Day ${d.day}</option>`
+      ).join('');
+
+      document.getElementById('spotEditorTitle').textContent = item ? '✏️ 編輯行程站點' : '✨ 新增行程站點';
+      document.getElementById('editSpotId').value = item ? item.id : '';
+      document.getElementById('editSpotOrigDay').value = item ? dayNum : '';
+      document.getElementById('editSpotTime').value = item ? item.time : '10:00';
+      document.getElementById('editSpotIcon').value = item ? (item.icon || '📍') : '📍';
+      document.getElementById('editSpotName').value = item ? item.name : '';
+      document.getElementById('editSpotTicketShort').value = item ? (item.ticketShort || '') : '';
+      document.getElementById('editSpotTicket').value = item ? (item.ticket || '') : '';
+      document.getElementById('editSpotHours').value = item ? (item.hours || '') : '';
+      document.getElementById('editSpotAddress').value = item ? (item.address || '') : '';
+      document.getElementById('editSpotPhone').value = item ? (item.phone || '') : '';
+      document.getElementById('editSpotSummary').value = item ? (item.summary || '') : '';
+      document.getElementById('editSpotNotes').value = item ? (item.notes || '') : '';
+
+      const modal = document.getElementById('spotEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSpotEditor() {
+      const modal = document.getElementById('spotEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openDayEditor(dayObj = null) {
+      const trip = getActiveTrip();
+      const nextDayNum = trip.days.length > 0 ? Math.max(...trip.days.map(d => d.day)) + 1 : 1;
+      document.getElementById('dayEditorHeading').textContent = dayObj ? `📅 編輯 Day ${dayObj.day} 標題` : `📅 新增 Day ${nextDayNum}`;
+      document.getElementById('editDayNumber').value = dayObj ? dayObj.day : '';
+      document.getElementById('editDayTitleInput').value = dayObj ? dayObj.dayTitle : `Day ${nextDayNum}｜自由探索日`;
+      const modal = document.getElementById('dayEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayEditor() {
+      const modal = document.getElementById('dayEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openTripManager() {
+      pendingDeleteTripId = null;
+      renderTripManagerList();
+      const modal = document.getElementById('tripManagerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTripManager() {
+      const modal = document.getElementById('tripManagerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingDeleteTripId = null;
+    }
+
+    function renderTripManagerList() {
+      const container = document.getElementById('tripListContainer');
+      container.innerHTML = appState.trips.map(t => {
+        const isActive = t.id === appState.activeTripId;
+        const totalStops = t.days.reduce((sum, d) => sum + d.items.length, 0);
+        const isConfirmingDel = pendingDeleteTripId === t.id;
+
+        return `
+          <div class="bg-white border-2 ${isActive ? 'border-peach shadow-sm' : 'border-strawberry'} rounded-2xl p-3 flex items-center justify-between gap-2.5">
+            <button type="button" data-select-trip="${t.id}" class="select-trip-btn text-left flex-1 min-w-0 cursor-pointer">
+              <div class="flex items-center gap-1.5">
+                ${isActive ? '<span class="text-[10px] font-black bg-peach text-white px-2 py-0.5 rounded-full shrink-0">目前使用</span>' : ''}
+                <span class="text-sm font-black text-berry truncate">${escapeHtml(t.title)}</span>
+              </div>
+              <div class="text-xs text-berryLight truncate mt-0.5">${escapeHtml(t.subtitle || '')}</div>
+              <div class="text-[11px] font-bold text-peachDark mt-0.5">共 ${t.days.length} 天・${totalStops} 個行程站點</div>
+            </button>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${
+                appState.trips.length > 1
+                  ? isConfirmingDel
+                    ? `<button type="button" data-confirm-del-trip="${t.id}" class="confirm-del-trip-btn bg-red-500 text-white text-xs font-black px-2.5 py-1.5 rounded-xl cursor-pointer">確定刪除？</button>`
+                    : `<button type="button" data-ask-del-trip="${t.id}" title="刪除此旅程" class="ask-del-trip-btn w-8 h-8 rounded-xl bg-sakura hover:bg-peach hover:text-white text-berryLight text-xs font-bold flex items-center justify-center cursor-pointer">🗑️</button>`
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 通用資訊編輯彈窗（旅程基本資料／飯店／航班／緊急電話）
+    let currentInfoEditContext = null;
+
+    function openInfoEditor(type, itemId = null) {
+      const trip = getActiveTrip();
+      currentInfoEditContext = { type, itemId };
+      const heading = document.getElementById('infoEditorHeading');
+      const fields = document.getElementById('infoEditorFields');
+
+      if (type === 'tripMeta') {
+        heading.textContent = '✏️ 編輯旅程名稱與日期';
+        fields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">旅程主標題 *</label>
+            <input type="text" id="metaTitleInput" required value="${escapeHtml(trip.title)}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 font-bold text-berry" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">副標題（日期・旅伴）</label>
+            <input type="text" id="metaSubtitleInput" value="${escapeHtml(trip.subtitle || '')}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry" />
+          </div>
+        `;
+      } else if (type === 'hotel') {
+        heading.textContent = '🏨 編輯住宿飯店資訊';
+        const h = trip.hotel || {};
+        fields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">飯店名稱 *</label>
+            <input type="text" id="hotelNameInput" required value="${escapeHtml(h.name || '')}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 font-bold text-berry" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">詳細地址</label>
+            <input type="text" id="hotelAddrInput" value="${escapeHtml(h.address || '')}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">入住／退房時間</label>
+            <input type="text" id="hotelHoursInput" value="${escapeHtml(h.hours || '')}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">聯絡電話</label>
+            <input type="text" id="hotelPhoneInput" value="${escapeHtml(h.phone || '')}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">交通與備註</label>
+            <textarea id="hotelNotesInput" rows="2" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry">${escapeHtml(h.notes || '')}</textarea>
+          </div>
+        `;
+      } else if (type === 'flight') {
+        const existing = itemId ? (trip.flights || []).find(f => f.id === itemId) : null;
+        heading.textContent = existing ? '✈️ 編輯班機資訊' : '✈️ 新增旅伴班機';
+        fields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">旅伴／航線標題 *</label>
+            <input type="text" id="flightTravelerInput" required placeholder="例：🐱 HUA（台北 ↔ 東京）" value="${escapeHtml(existing ? existing.traveler : '')}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 font-bold text-berry" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">去回程航班與時間 *</label>
+            <textarea id="flightDetailInput" rows="3" required placeholder="例：去程 03/10 長榮 BR198 08:50 → 13:15 成田" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 text-berry">${escapeHtml(existing ? existing.detail : '')}</textarea>
+          </div>
+        `;
+      } else if (type === 'emergency') {
+        const existing = itemId ? (trip.emergency || []).find(e => e.id === itemId) : null;
+        heading.textContent = existing ? '🆘 編輯聯絡電話' : '🆘 新增緊急／實用電話';
+        fields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">單位名稱 *</label>
+            <input type="text" id="emLabelInput" required placeholder="例：🚗 租車公司客服" value="${escapeHtml(existing ? existing.label : '')}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 font-bold text-berry" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-peachDark mb-1">電話號碼 *</label>
+            <input type="text" id="emPhoneInput" required placeholder="例：098-860-7700" value="${escapeHtml(existing ? existing.phone : '')}" class="w-full bg-white border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2 font-bold text-berry" />
+          </div>
+        `;
+      }
+
+      const modal = document.getElementById('infoEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInfoEditor() {
+      const modal = document.getElementById('infoEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentInfoEditContext = null;
+    }
+
+    // ==========================================
+    // 7. 各分頁視圖渲染 (行程、常用語、購物、航班資訊)
+    // ==========================================
+    function getShoppingSvg(type) {
+      const svgs = {
+        glass: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#E0F7FA"/><path d="M24 18H56L51 64C50.7 66.5 48.6 68 46 68H34C31.4 68 29.3 66.5 29 64L24 18Z" fill="#B2EBF2" stroke="#6B2D46" stroke-width="3"/><path d="M26.5 40C33 37 47 43 53.5 40L51 63H29L26.5 40Z" fill="#4DD0E1"/><path d="M28.5 57H51.5L51 64H29L28.5 57Z" fill="#FFE082"/><circle cx="36" cy="48" r="2.5" fill="#FFFFFF"/><circle cx="45" cy="52" r="2" fill="#FFFFFF"/></svg>`,
+        daruma: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#FFF0F5"/><ellipse cx="40" cy="44" rx="22" ry="24" fill="#FF5D8F" stroke="#6B2D46" stroke-width="3"/><ellipse cx="40" cy="36" rx="14" ry="10" fill="#FFE5EC" stroke="#6B2D46" stroke-width="2.5"/><circle cx="34" cy="36" r="3" fill="#6B2D46"/><circle cx="46" cy="36" r="3" fill="#FFFFFF" stroke="#6B2D46" stroke-width="2"/><path d="M33 52H47M40 48V58" stroke="#FFE066" stroke-width="3" stroke-linecap="round"/></svg>`,
+        haircare: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#F3E5F5"/><rect x="30" y="28" width="20" height="38" rx="6" fill="#CE93D8" stroke="#6B2D46" stroke-width="3"/><rect x="36" y="20" width="8" height="8" fill="#FFFFFF" stroke="#6B2D46" stroke-width="2.5"/><path d="M32 16H46M40 16V20" stroke="#6B2D46" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="46" r="5" fill="#FFE082"/></svg>`,
+        seaweed: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#E8F5E9"/><rect x="22" y="16" width="36" height="48" rx="6" fill="#81C784" stroke="#6B2D46" stroke-width="3"/><path d="M32 54C30 44 36 36 33 26M40 56C42 45 38 35 41 24M48 54C46 44 51 36 48 27" stroke="#2E7D32" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`,
+        spice: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#FFFDE7"/><rect x="28" y="26" width="24" height="38" rx="5" fill="#FFF59D" stroke="#6B2D46" stroke-width="3"/><rect x="30" y="16" width="20" height="10" rx="3" fill="#FF85A2" stroke="#6B2D46" stroke-width="3"/><circle cx="40" cy="45" r="7" fill="#9CCC65" stroke="#6B2D46" stroke-width="2"/></svg>`,
+        omamori: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#E3F2FD"/><path d="M28 24L34 18H46L52 24L54 62H26L28 24Z" fill="#BBDEFB" stroke="#6B2D46" stroke-width="3" stroke-linejoin="round"/><path d="M32 30H48" stroke="#FF85A2" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="45" r="6" fill="#FFFFFF" opacity="0.85"/></svg>`,
+        outlet: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#FCE4EC"/><path d="M22 30H58L55 64H25L22 30Z" fill="#FF85A2" stroke="#6B2D46" stroke-width="3" stroke-linejoin="round"/><path d="M32 30V24C32 19.5 35.5 16 40 16C44.5 16 48 19.5 48 24V30" stroke="#6B2D46" stroke-width="3" fill="none"/><path d="M40 42L42.5 47L48 47.8L44 51.6L45 57L40 54.4L35 57L36 51.6L32 47.8L37.5 47L40 42Z" fill="#FFE066"/></svg>`,
+        default: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#FFF0F5"/><circle cx="40" cy="42" r="18" fill="#FFD6E7" stroke="#6B2D46" stroke-width="3"/><text x="40" y="48" text-anchor="middle" font-size="20">🛍️</text></svg>`
+      };
+      return svgs[type] || svgs.default;
+    }
+
+    function openShopPreview(item) {
+      const visualEl = document.getElementById('shopPreviewVisual');
+      if (item.imgUrl) {
+        visualEl.innerHTML = `<img src="${escapeHtml(item.imgUrl)}" alt="${escapeHtml(item.name)}" onerror="this.onerror=null;this.src='https://placehold.co/240x240/FFD6E7/6B2D46?text=Travel';" class="w-full h-full object-cover" />`;
+      } else {
+        visualEl.innerHTML = getShoppingSvg(item.svgType || 'default');
+      }
+      document.getElementById('shopPreviewTitle').textContent = item.name;
+      document.getElementById('shopPreviewPlace').textContent = item.place ? `📍 ${item.place}` : '';
+      const noteEl = document.getElementById('shopPreviewNote');
+      if (item.note) {
+        noteEl.textContent = `🐾 ${item.note}`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+      const modal = document.getElementById('shopPreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderShoppingView() {
+      const trip = getActiveTrip();
+      const shoppingList = trip.shoppingList || [];
+      const boughtCount = shoppingList.filter(i => i.bought).length;
+
+      let html = `
+        <div class="card-enter space-y-5">
+          <div class="bg-white/95 border-2 border-strawberry rounded-3xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-lg sm:text-xl font-black text-berry flex items-center gap-2">
+                <span>🛍️</span>
+                <span>${escapeHtml(trip.title)}｜購物清單</span>
+              </h2>
+              <span class="text-xs font-bold bg-sakura text-peachDark px-3 py-1 rounded-full border border-strawberry shrink-0">
+                已買 ${boughtCount} / ${shoppingList.length}
+              </span>
+            </div>
+
+            <form id="addShoppingForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input
+                type="text"
+                id="shopNameInput"
+                required
+                placeholder="商品名稱（如：伴手禮、藥妝）"
+                class="sm:col-span-4 bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2.5 text-sm text-berry placeholder:text-berryLight/60"
+              />
+              <input
+                type="text"
+                id="shopPlaceInput"
+                placeholder="購買地點（如：機場免稅店）"
+                class="sm:col-span-3 bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2.5 text-sm text-berry placeholder:text-berryLight/60"
+              />
+              <input
+                type="url"
+                id="shopImgInput"
+                placeholder="圖片網址（選填）"
+                class="sm:col-span-3 bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-2xl px-3.5 py-2.5 text-sm text-berry placeholder:text-berryLight/60"
+              />
+              <button
+                type="submit"
+                class="sm:col-span-2 bg-gradient-to-r from-[#FF85A2] to-[#FF6B93] hover:from-[#F06285] hover:to-[#E8507A] text-white font-bold text-sm py-2.5 px-3 rounded-2xl shadow-cute cursor-pointer transition-all"
+              >
+                + 加入 🐾
+              </button>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+      `;
+
+      if (shoppingList.length === 0) {
+        html += `
+          <div class="bg-white/80 border-2 border-dashed border-strawberry rounded-3xl p-8 text-center text-sm text-berryLight font-bold">
+            這趟旅程目前還沒有購物清單喵～快在上方新增想買的戰利品吧！🌺
+          </div>
+        `;
+      } else {
+        shoppingList.forEach(item => {
+          const thumbHtml = item.imgUrl
+            ? `<img src="${escapeHtml(item.imgUrl)}" alt="${escapeHtml(item.name)}" onerror="this.onerror=null;this.src='https://placehold.co/120x120/FFD6E7/6B2D46?text=Travel';" class="w-full h-full object-cover" />`
+            : getShoppingSvg(item.svgType || 'default');
+
+          html += `
+            <div class="bg-white border-2 ${item.bought ? 'border-peach/50 opacity-80' : 'border-strawberry'} rounded-3xl p-3.5 sm:p-4 shadow-sm transition-all">
+              <div class="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  data-preview-shop="${item.id}"
+                  title="點擊放大檢視商品圖"
+                  class="preview-shop-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-strawberry overflow-hidden shrink-0 hover:scale-105 transition-transform cursor-pointer bg-sakura"
+                >
+                  ${thumbHtml}
+                </button>
+
+                <button
+                  type="button"
+                  data-toggle-shop="${item.id}"
+                  class="toggle-shop-btn text-left flex-1 min-w-0 cursor-pointer"
+                >
+                  <div class="text-sm sm:text-base font-black text-berry leading-snug ${item.bought ? 'line-through decoration-peach decoration-2' : ''}">
+                    ${escapeHtml(item.name)}
+                  </div>
+                  ${item.place ? `<div class="text-xs font-bold text-peachDark mt-0.5">📍 ${escapeHtml(item.place)}</div>` : ''}
+                  ${item.note ? `<div class="text-xs text-berryLight mt-1 leading-relaxed">🐾 ${escapeHtml(item.note)}</div>` : ''}
+                </button>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-toggle-shop="${item.id}"
+                    class="toggle-shop-btn w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold border-2 transition-all cursor-pointer ${
+                      item.bought
+                        ? 'bg-peach text-white border-peach'
+                        : 'bg-sakura text-peachDark border-strawberry hover:bg-strawberry'
+                    }"
+                  >
+                    ${item.bought ? '✓' : '🛍️'}
+                  </button>
+                  <button
+                    type="button"
+                    data-edit-img="${item.id}"
+                    title="設定圖片網址"
+                    class="edit-img-btn w-8 h-8 rounded-full bg-sakura/70 hover:bg-strawberry text-berry text-xs font-bold flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    🖼️
+                  </button>
+                  <button
+                    type="button"
+                    data-del-shop="${item.id}"
+                    title="刪除項目"
+                    class="del-shop-btn w-8 h-8 rounded-full bg-sakura/70 hover:bg-peach hover:text-white text-berryLight text-xs font-bold flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              ${
+                editingShopImageId === item.id
+                  ? `
+                <div class="mt-3 pt-3 border-t border-strawberry/60 flex items-center gap-2">
+                  <input
+                    type="url"
+                    id="editImgInput-${item.id}"
+                    value="${escapeHtml(item.imgUrl || '')}"
+                    placeholder="貼上商品圖片網址（留空則恢復可愛插畫）"
+                    class="flex-1 bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-xl px-3 py-1.5 text-xs text-berry"
+                  />
+                  <button
+                    type="button"
+                    data-save-img="${item.id}"
+                    class="save-img-btn bg-peach text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer"
+                  >
+                    儲存
+                  </button>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+          `;
+        });
+      }
+
+      html += `</div></div>`;
+      itineraryContainer.innerHTML = html;
+    }
+
+    function renderPhrasesView() {
+      const categories = [
+        { key: 'all', label: '🐾 全部場景' },
+        { key: 'hotel', label: '🏨 飯店住宿' },
+        { key: 'car', label: '🚗 租車＆加油' },
+        { key: 'dining', label: '🍽️ 餐廳吃飯' },
+        { key: 'custom', label: `⭐ 我的自訂 (${customPhrases.length})` }
+      ];
+
+      let allGroups = [...defaultPhraseData];
+      if (customPhrases.length > 0) {
+        allGroups.push({
+          category: 'custom',
+          categoryLabel: '⭐ 我的自訂常用語',
+          phrases: customPhrases
+        });
+      }
+
+      const groupsToRender = currentPhraseCat === 'all'
+        ? allGroups
+        : allGroups.filter(g => g.category === currentPhraseCat);
+
+      let html = `
+        <div class="card-enter space-y-5">
+          <div class="bg-white/95 border-2 border-strawberry rounded-3xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-lg sm:text-xl font-black text-berry flex items-center gap-2">
+                <span>💬</span>
+                <span>旅遊實用常用語小幫手</span>
+              </h2>
+              <span class="text-xs font-bold bg-sakura text-peachDark px-3 py-1 rounded-full border border-strawberry">
+                點擊 🔊 聽發音
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${categories.map(cat => `
+                <button
+                  type="button"
+                  data-phrase-cat="${cat.key}"
+                  class="phrase-cat-btn px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold border-2 transition-all cursor-pointer ${
+                    currentPhraseCat === cat.key
+                      ? 'bg-peach text-white border-peach shadow-sm'
+                      : 'bg-sakura/60 text-berry border-strawberry hover:bg-strawberry'
+                  }"
+                >
+                  ${cat.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- 新增自訂外語常用語表單 -->
+            <form id="addCustomPhraseForm" class="pt-2 border-t border-strawberry/60 grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input type="text" id="customPhraseZh" required placeholder="中文意思（例：請問有免稅嗎？）" class="sm:col-span-4 bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-xl px-3 py-2 text-xs text-berry" />
+              <input type="text" id="customPhraseForeign" required placeholder="外語原文（例：免税はありますか？）" class="sm:col-span-4 bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-xl px-3 py-2 text-xs text-berry" />
+              <select id="customPhraseLang" class="sm:col-span-2 bg-sakura/50 border-2 border-strawberry focus:border-peach focus:outline-none rounded-xl px-2 py-2 text-xs font-bold text-berry">
+                <option value="ja-JP">🇯🇵 日文</option>
+                <option value="ko-KR">🇰🇷 韓文</option>
+                <option value="en-US">🇺🇸 英文</option>
+                <option value="th-TH">🇹🇭 泰文</option>
+              </select>
+              <button type="submit" class="sm:col-span-2 bg-peach hover:bg-peachDark text-white text-xs font-black py-2 px-3 rounded-xl cursor-pointer">
+                + 新增
+              </button>
+            </form>
+          </div>
+      `;
+
+      groupsToRender.forEach(group => {
+        html += `
+          <div class="space-y-3">
+            <div class="bg-gradient-to-r from-[#FFD6E7] to-[#FFEBF2] border-2 border-white px-4 py-2 rounded-2xl shadow-sm">
+              <h3 class="text-sm sm:text-base font-black text-berry">${group.categoryLabel}</h3>
+            </div>
+            <div class="space-y-3">
+              ${group.phrases.map((p, idx) => `
+                <div class="bg-white border-2 border-strawberry rounded-3xl p-4 shadow-sm space-y-2">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="text-xs sm:text-sm font-bold text-peachDark">
+                      ${escapeHtml(p.zh)}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        data-speak="${escapeHtml(p.jp)}"
+                        data-speak-lang="${escapeHtml(p.lang || 'ja-JP')}"
+                        title="朗讀發音"
+                        class="speak-btn w-9 h-9 rounded-2xl bg-sakura hover:bg-strawberry text-berry font-bold flex items-center justify-center border border-peach/40 transition-colors cursor-pointer"
+                      >
+                        🔊
+                      </button>
+                      <button
+                        type="button"
+                        data-copy-jp="${escapeHtml(p.jp)}"
+                        title="複製句子"
+                        class="copy-jp-btn w-9 h-9 rounded-2xl bg-sakura hover:bg-strawberry text-berry font-bold flex items-center justify-center border border-peach/40 transition-colors cursor-pointer"
+                      >
+                        📋
+                      </button>
+                      ${
+                        group.category === 'custom'
+                          ? `<button type="button" data-del-custom-phrase="${idx}" class="del-custom-phrase-btn w-8 h-9 rounded-2xl bg-sakura/60 hover:bg-peach hover:text-white text-berryLight text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+                  <div class="text-base sm:text-lg font-black text-berry leading-snug">
+                    ${escapeHtml(p.jp)}
+                  </div>
+                  ${p.romaji ? `
+                    <div class="text-xs font-medium text-berryLight bg-sakura/60 px-3 py-1 rounded-xl inline-block">
+                      ${escapeHtml(p.romaji)}
+                    </div>
+                  ` : ''}
+                  ${p.tip ? `
+                    <div class="text-xs text-berryLight pt-1 border-t border-strawberry/50">
+                      🐾 ${escapeHtml(p.tip)}
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      itineraryContainer.innerHTML = html;
+    }
+
+    function renderInfoView() {
+      const trip = getActiveTrip();
+      const flights = trip.flights || [];
+      const hotel = trip.hotel || {};
+      const emergency = trip.emergency || [];
+
+      itineraryContainer.innerHTML = `
+        <div class="card-enter space-y-4">
+          <!-- 班機資訊卡片（可自由新增與編輯） -->
+          <div class="bg-white border-2 border-strawberry rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">✈️</span>
+                <h2 class="text-lg font-black text-berry">班機資訊</h2>
+              </div>
+              <button
+                type="button"
+                onclick="openInfoEditor('flight')"
+                class="bg-sakura hover:bg-strawberry text-berry text-xs font-black px-3 py-1.5 rounded-xl border border-peach/40 cursor-pointer"
+              >
+                + 新增班機
+              </button>
+            </div>
+
+            ${
+              flights.length === 0
+                ? `<div class="text-xs text-berryLight bg-sakura/50 p-3 rounded-2xl text-center">尚未新增班機資訊，點擊右上角「+ 新增班機」建立喵！</div>`
+                : `<div class="space-y-2.5 text-xs sm:text-sm text-berry">
+                    ${flights.map(f => `
+                      <div class="bg-sakura/60 border border-strawberry rounded-2xl p-3 flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                          <div class="font-black text-peachDark mb-1">${escapeHtml(f.traveler)}</div>
+                          <div class="whitespace-pre-line leading-relaxed">${escapeHtml(f.detail)}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button type="button" onclick="openInfoEditor('flight', '${f.id}')" class="w-7 h-7 rounded-lg bg-white hover:bg-strawberry text-xs flex items-center justify-center border border-strawberry cursor-pointer">✏️</button>
+                          <button type="button" data-del-flight="${f.id}" class="del-flight-btn w-7 h-7 rounded-lg bg-white hover:bg-peach hover:text-white text-xs flex items-center justify-center border border-strawberry cursor-pointer">✕</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>`
+            }
+          </div>
+
+          <!-- 住宿飯店資訊卡片（可編輯） -->
+          <div class="bg-white border-2 border-strawberry rounded-3xl p-4 sm:p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🏨</span>
+                <h2 class="text-lg font-black text-berry">住宿飯店資訊</h2>
+              </div>
+              <button
+                type="button"
+                onclick="openInfoEditor('hotel')"
+                class="bg-sakura hover:bg-strawberry text-berry text-xs font-black px-3 py-1.5 rounded-xl border border-peach/40 cursor-pointer"
+              >
+                ✏️ 編輯飯店
+              </button>
+            </div>
+            <div class="text-base font-black text-berry">${escapeHtml(hotel.name || '尚未設定飯店')}</div>
+            ${hotel.address ? `<div class="text-xs sm:text-sm text-berryLight">📍 ${escapeHtml(hotel.address)}</div>` : ''}
+            ${hotel.hours ? `<div class="text-xs sm:text-sm text-berryLight">🕒 ${escapeHtml(hotel.hours)}</div>` : ''}
+            ${hotel.notes ? `<div class="text-xs text-berryLight bg-sakura/50 p-2.5 rounded-xl">🐾 ${escapeHtml(hotel.notes)}</div>` : ''}
+            ${
+              hotel.address
+                ? `<div class="pt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onclick="copyText(getActiveTrip().hotel.address, '已複製飯店地址喵！🏨')"
+                      class="bg-sakura hover:bg-strawberry text-berry text-xs font-bold px-3.5 py-2 rounded-2xl border border-peach/40 cursor-pointer"
+                    >
+                      複製飯店地址 📋
+                    </button>
+                    <a
+                      href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((hotel.name || '') + ' ' + (hotel.address || ''))}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="bg-peach hover:bg-peachDark text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-sm"
+                    >
+                      開啟地圖導航 🗺️
+                    </a>
+                  </div>`
+                : ''
+            }
+          </div>
+
+          <!-- 緊急與常用聯絡電話卡片（可新增與編輯） -->
+          <div class="bg-white border-2 border-strawberry rounded-3xl p-4 sm:p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🆘</span>
+                <h2 class="text-lg font-black text-berry">緊急與常用電話速查</h2>
+              </div>
+              <button
+                type="button"
+                onclick="openInfoEditor('emergency')"
+                class="bg-sakura hover:bg-strawberry text-berry text-xs font-black px-3 py-1.5 rounded-xl border border-peach/40 cursor-pointer"
+              >
+                + 新增電話
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+              ${emergency.map(em => `
+                <div class="bg-sakura/60 border border-strawberry rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <a href="tel:${escapeHtml(em.phone)}" class="flex-1 min-w-0 flex items-center justify-between gap-2">
+                    <span class="font-bold text-berry truncate">${escapeHtml(em.label)}</span>
+                    <span class="font-black text-peachDark underline shrink-0">${escapeHtml(em.phone)}</span>
+                  </a>
+                  <button type="button" data-del-em="${em.id}" class="del-em-btn w-6 h-6 rounded-lg bg-white hover:bg-peach hover:text-white text-[11px] flex items-center justify-center border border-strawberry shrink-0 cursor-pointer">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderContent() {
+      if (currentAppTab === 'phrases') {
+        renderPhrasesView();
+        return;
+      }
+      if (currentAppTab === 'shopping') {
+        renderShoppingView();
+        updateProgress();
+        return;
+      }
+      if (currentAppTab === 'info') {
+        renderInfoView();
+        return;
+      }
+
+      const trip = getActiveTrip();
+      const checkedSet = new Set(trip.checkedIds || []);
+      const daysToRender = currentFilter === 'all'
+        ? trip.days
+        : trip.days.filter(d => String(d.day) === String(currentFilter));
+
+      let html = '';
+
+      if (trip.days.length === 0) {
+        html += `
+          <div class="bg-white/90 border-2 border-dashed border-strawberry rounded-3xl p-8 text-center space-y-3">
+            <div class="text-3xl">🐾</div>
+            <div class="text-sm font-bold text-berry">這趟旅程目前還沒有任何天數喵！</div>
+            <button type="button" onclick="openDayEditor()" class="bg-peach hover:bg-peachDark text-white text-sm font-black px-5 py-2.5 rounded-2xl shadow-cute cursor-pointer">
+              + 新增 Day 1 行程
+            </button>
+          </div>
+        `;
+        itineraryContainer.innerHTML = html;
+        return;
+      }
+
+      daysToRender.forEach(dayGroup => {
+        const isConfirmingDelDay = pendingDeleteDayNum === dayGroup.day;
+
+        html += `
+          <div class="card-enter space-y-3.5">
+            <!-- 天數標題列（含新增站點與編輯天數按鈕） -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#FFD6E7] to-[#FFEBF2] border-2 border-white px-4 py-2.5 rounded-2xl shadow-sm">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <h2 class="text-sm sm:text-base font-black text-berry tracking-wide leading-snug">
+                  🐾 ${escapeHtml(dayGroup.dayTitle)}
+                </h2>
+                ${
+                  isEditMode
+                    ? `<button type="button" data-edit-day="${dayGroup.day}" title="修改當日標題" class="edit-day-btn shrink-0 w-7 h-7 rounded-full bg-white text-peachDark text-xs flex items-center justify-center border border-strawberry cursor-pointer">✏️</button>`
+                    : ''
+                }
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-add-spot-day="${dayGroup.day}"
+                  class="add-spot-btn inline-flex items-center gap-1 text-[11px] sm:text-xs font-black bg-white hover:bg-peach hover:text-white text-peachDark px-2.5 py-1 rounded-full border border-strawberry shadow-sm transition-colors cursor-pointer"
+                >
+                  <span>+ 新增行程</span>
+                </button>
+                ${
+                  isEditMode && trip.days.length > 1
+                    ? isConfirmingDelDay
+                      ? `<button type="button" data-confirm-del-day="${dayGroup.day}" class="confirm-del-day-btn bg-red-500 text-white text-[11px] font-black px-2.5 py-1 rounded-full cursor-pointer">確定刪整天？</button>`
+                      : `<button type="button" data-ask-del-day="${dayGroup.day}" title="刪除此天" class="ask-del-day-btn w-7 h-7 rounded-full bg-white hover:bg-peach hover:text-white text-berryLight text-xs flex items-center justify-center border border-strawberry cursor-pointer">🗑️</button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <!-- 該天行程卡片列表 -->
+            <div class="space-y-3">
+        `;
+
+        if (dayGroup.items.length === 0) {
+          html += `
+            <div class="bg-white/75 border-2 border-dashed border-strawberry rounded-3xl p-5 text-center text-xs text-berryLight font-bold">
+              這一天還沒有排行程喔！點擊上方「+ 新增行程」加入景點或餐廳吧 🐾
+            </div>
+          `;
+        } else {
+          dayGroup.items.forEach((item, idx) => {
+            const isChecked = checkedSet.has(item.id);
+            const isConfirmingDelSpot = pendingDeleteSpotId === item.id;
+
+            html += `
+              <article
+                data-item-id="${item.id}"
+                data-day-num="${dayGroup.day}"
+                class="trip-card group relative bg-white hover:bg-[#FFFBFD] border-2 ${isChecked ? 'border-peach/70' : 'border-strawberry hover:border-peach'} rounded-3xl p-4 shadow-sm hover:shadow-cute transition-all cursor-pointer flex items-center justify-between gap-3"
+              >
+                <!-- 左側站序與時間膠囊 -->
+                <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                  <div class="flex flex-col items-center shrink-0 pt-0.5">
+                    <span class="text-[11px] font-black text-peachDark mb-1">#${idx + 1}</span>
+                    <span class="text-xs sm:text-sm font-black bg-sakura text-berry px-2.5 py-1 rounded-xl border border-strawberry">
+                      ${escapeHtml(item.time || '全天')}
+                    </span>
+                  </div>
+
+                  <!-- 中間標題、門票與摘要 -->
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span class="text-lg sm:text-xl">${escapeHtml(item.icon || '📍')}</span>
+                      <h3 class="text-base sm:text-lg font-black text-berry group-hover:text-peachDark transition-colors leading-snug ${isChecked ? 'line-through decoration-peach/70' : ''}">
+                        ${escapeHtml(item.name)}
+                      </h3>
+                    </div>
+
+                    ${
+                      item.ticketShort
+                        ? `<div class="mb-1.5">
+                            <span class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold bg-[#FFF3F7] text-peachDark px-2.5 py-0.5 rounded-full border border-peach/40">
+                              🎟️ ${escapeHtml(item.ticketShort)}
+                            </span>
+                          </div>`
+                        : ''
+                    }
+
+                    ${
+                      item.summary
+                        ? `<p class="text-xs sm:text-sm text-berryLight line-clamp-2 leading-relaxed">
+                            ${escapeHtml(item.summary)}
+                          </p>`
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <!-- 右側控制區：編輯模式顯示排序／編輯／刪除；瀏覽模式顯示肉球踩點 -->
+                ${
+                  isEditMode
+                    ? `<div class="flex flex-col sm:flex-row items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                        <div class="flex items-center gap-1">
+                          <button type="button" data-move-up="${dayGroup.day}:${idx}" ${idx === 0 ? 'disabled' : ''} class="move-up-btn w-7 h-7 rounded-xl bg-sakura hover:bg-strawberry disabled:opacity-30 text-berry text-xs font-black flex items-center justify-center cursor-pointer">↑</button>
+                          <button type="button" data-move-down="${dayGroup.day}:${idx}" ${idx === dayGroup.items.length - 1 ? 'disabled' : ''} class="move-down-btn w-7 h-7 rounded-xl bg-sakura hover:bg-strawberry disabled:opacity-30 text-berry text-xs font-black flex items-center justify-center cursor-pointer">↓</button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <button type="button" data-edit-spot="${dayGroup.day}:${item.id}" class="edit-spot-btn w-7 h-7 rounded-xl bg-strawberry/80 hover:bg-peach hover:text-white text-berry text-xs flex items-center justify-center cursor-pointer">✏️</button>
+                          ${
+                            isConfirmingDelSpot
+                              ? `<button type="button" data-confirm-del-spot="${dayGroup.day}:${item.id}" class="confirm-del-spot-btn bg-red-500 text-white text-[10px] font-black px-2 h-7 rounded-xl cursor-pointer">確定？</button>`
+                              : `<button type="button" data-ask-del-spot="${item.id}" class="ask-del-spot-btn w-7 h-7 rounded-xl bg-sakura hover:bg-red-400 hover:text-white text-berryLight text-xs flex items-center justify-center cursor-pointer">🗑️</button>`
+                          }
+                        </div>
+                      </div>`
+                    : `<button
+                        type="button"
+                        data-check-id="${item.id}"
+                        title="${isChecked ? '已踩點！點擊取消' : '點擊蓋上肉球印章'}"
+                        class="check-btn shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center text-base font-black border-2 transition-all cursor-pointer ${
+                          isChecked
+                            ? 'bg-peach text-white border-peach shadow-sm scale-105'
+                            : 'bg-sakura/70 hover:bg-strawberry text-peachDark border-strawberry'
+                        }"
+                      >
+                        ${isChecked ? '✓' : '🐾'}
+                      </button>`
+                }
+              </article>
+            `;
+          });
+        }
+
+        html += `
+            </div>
+          </div>
+        `;
+      });
+
+      // 底部「+ 新增一天」快捷按鈕
+      html += `
+        <div class="pt-2 text-center">
+          <button
+            type="button"
+            onclick="openDayEditor()"
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-sakura text-peachDark font-black text-xs sm:text-sm px-5 py-2.5 rounded-2xl border-2 border-dashed border-peach/60 shadow-sm transition-all cursor-pointer"
+          >
+            <span>📅</span>
+            <span>+ 新增一天行程（Day ${trip.days.length + 1}）</span>
+          </button>
+        </div>
+      `;
+
+      itineraryContainer.innerHTML = html;
+    }
+
+    // ==========================================
+    // 8. 事件監聽與初始化
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 貓咪吉祥物隨機小提醒
+      const catMascotBtn = document.getElementById('catMascotBtn');
+      const catSpeechBubble = document.getElementById('catSpeechBubble');
+      const catSpeechText = document.getElementById('catSpeechText');
+      if (catMascotBtn) {
+        catMascotBtn.addEventListener('click', () => {
+          const randomTip = catTips[Math.floor(Math.random() * catTips.length)];
+          catSpeechText.textContent = randomTip;
+          catSpeechBubble.classList.remove('hidden');
+          clearTimeout(window.__catSpeechTimer);
+          window.__catSpeechTimer = setTimeout(() => {
+            catSpeechBubble.classList.add('hidden');
+          }, 3500);
+        });
+      }
+
+      // 頂部旅程切換按鈕 & 編輯旅程名稱按鈕
+      document.getElementById('openTripManagerBtn').addEventListener('click', openTripManager);
+      document.getElementById('closeTripManagerBtn').addEventListener('click', closeTripManager);
+      document.getElementById('tripManagerModal').addEventListener('click', e => {
+        if (e.target.id === 'tripManagerModal') closeTripManager();
+      });
+      document.getElementById('quickEditTripBtn').addEventListener('click', () => openInfoEditor('tripMeta'));
+
+      // 頂部住宿飯店快捷按鈕
+      document.getElementById('hotelQuickBtn').addEventListener('click', () => {
+        const trip = getActiveTrip();
+        const h = trip.hotel || {};
+        if (!h.name) {
+          openInfoEditor('hotel');
+          return;
+        }
+        openModal({
+          id: 'hotel-main',
+          time: '住宿基地',
+          icon: '🏨',
+          name: h.name,
+          ticket: '依訂房方案計費',
+          address: h.address || '',
+          hours: h.hours || '',
+          phone: h.phone || '',
+          notes: h.notes || ''
+        }, '住宿飯店');
+      });
+
+      // 編輯模式切換按鈕
+      document.getElementById('toggleEditModeBtn').addEventListener('click', () => {
+        isEditMode = !isEditMode;
+        pendingDeleteSpotId = null;
+        pendingDeleteDayNum = null;
+        renderHeaderAndTabs();
+        renderContent();
+        showToast(isEditMode ? '已進入編輯模式：可排序、修改或刪除行程 ✏️' : '已切換回瀏覽模式 🐾');
+      });
+
+      // 天數子分頁事件委派
+      document.getElementById('dayTabsContainer').addEventListener('click', e => {
+        const tab = e.target.closest('.cat-tab');
+        if (tab) {
+          setDayFilter(tab.getAttribute('data-day'));
+        }
+      });
+
+      // 底部 App 主導覽列切換
+      document.querySelectorAll('.app-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchAppTab(btn.getAttribute('data-app-tab'));
+        });
+      });
+
+      // 手機左右滑動切換天數手勢
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const appMainArea = document.getElementById('appMainArea');
+      appMainArea.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      appMainArea.addEventListener('touchend', e => {
+        if (currentAppTab !== 'itinerary') return;
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          const trip = getActiveTrip();
+          const dayOrder = ['all', ...trip.days.map(d => String(d.day))];
+          const idx = dayOrder.indexOf(String(currentFilter));
+          if (dx < 0 && idx < dayOrder.length - 1) {
+            setDayFilter(dayOrder[idx + 1]);
+            showToast(`切換至 ${dayOrder[idx + 1] === 'all' ? '全部行程' : 'Day ' + dayOrder[idx + 1]} 🐾`);
+          } else if (dx > 0 && idx > 0) {
+            setDayFilter(dayOrder[idx - 1]);
+            showToast(`切換至 ${dayOrder[idx - 1] === 'all' ? '全部行程' : 'Day ' + dayOrder[idx - 1]} 🐾`);
+          }
+        }
+      }, { passive: true });
+
+      // PWA 動態圖示、Web Manifest 與安裝引導彈窗
+      try {
+        const appIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#FFD6E7"/><path d="M44 74L34 32C33 27 38 23 43 26L78 46L44 74Z" fill="#FFF" stroke="#6B2D46" stroke-width="5"/><path d="M136 74L146 32C147 27 142 23 137 26L102 46L136 74Z" fill="#FFF" stroke="#6B2D46" stroke-width="5"/><ellipse cx="90" cy="96" rx="58" ry="49" fill="#FFF" stroke="#6B2D46" stroke-width="5"/><rect x="45" y="76" width="38" height="24" rx="10" fill="#6B2D46"/><rect x="97" y="76" width="38" height="24" rx="10" fill="#6B2D46"/><path d="M83 86H97" stroke="#6B2D46" stroke-width="5"/><path d="M80 114C83 119 88 119 90 113C92 119 97 119 100 114" stroke="#6B2D46" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="128" cy="34" r="14" fill="#FF5D8F" stroke="#6B2D46" stroke-width="3"/></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(appIconSvg);
+        document.getElementById('appleTouchIcon').href = iconDataUrl;
+
+        const manifestObj = {
+          name: '喵喵旅遊手冊 APP',
+          short_name: '喵喵旅遊',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FFF0F5',
+          theme_color: '#FFD6E7',
+          icons: [{ src: iconDataUrl, sizes: '180x180', type: 'image/svg+xml' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        document.getElementById('pwaManifestLink').href = URL.createObjectURL(manifestBlob);
+
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          const swCode = `self.addEventListener('fetch', e => { e.respondWith(caches.open('cat-travel-v2').then(c => c.match(e.request).then(r => r || fetch(e.request).then(res => { if(e.request.method==='GET') c.put(e.request, res.clone()); return res; }).catch(() => r)))); });`;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (err) {}
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('nativeInstallWrap').classList.remove('hidden');
+      });
+
+      const installModal = document.getElementById('installModal');
+      document.getElementById('installAppBtn').addEventListener('click', () => {
+        installModal.classList.remove('hidden');
+        installModal.classList.add('flex');
+      });
+      document.getElementById('closeInstallModalBtn').addEventListener('click', () => {
+        installModal.classList.add('hidden');
+        installModal.classList.remove('flex');
+      });
+      installModal.addEventListener('click', e => {
+        if (e.target === installModal) {
+          installModal.classList.add('hidden');
+          installModal.classList.remove('flex');
+        }
+      });
+      document.getElementById('triggerNativeInstallBtn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installModal.classList.add('hidden');
+        installModal.classList.remove('flex');
+      });
+
+      // 旅程管理中心事件：切換、刪除、建立新旅程、匯出／匯入
+      document.getElementById('tripListContainer').addEventListener('click', e => {
+        const selectBtn = e.target.closest('.select-trip-btn');
+        if (selectBtn) {
+          appState.activeTripId = selectBtn.getAttribute('data-select-trip');
+          saveAppState();
+          currentFilter = 'all';
+          isEditMode = false;
+          renderHeaderAndTabs();
+          updateProgress();
+          renderContent();
+          closeTripManager();
+          showToast(`已切換至「${getActiveTrip().title}」🐾`);
+          return;
+        }
+
+        const askDelBtn = e.target.closest('.ask-del-trip-btn');
+        if (askDelBtn) {
+          pendingDeleteTripId = askDelBtn.getAttribute('data-ask-del-trip');
+          renderTripManagerList();
+          return;
+        }
+
+        const confirmDelBtn = e.target.closest('.confirm-del-trip-btn');
+        if (confirmDelBtn) {
+          const delId = confirmDelBtn.getAttribute('data-confirm-del-trip');
+          if (appState.trips.length <= 1) return;
+          appState.trips = appState.trips.filter(t => t.id !== delId);
+          if (appState.activeTripId === delId) {
+            appState.activeTripId = appState.trips[0].id;
+          }
+          pendingDeleteTripId = null;
+          saveAppState();
+          renderHeaderAndTabs();
+          updateProgress();
+          renderContent();
+          renderTripManagerList();
+          showToast('已刪除該旅程 🐾');
+        }
+      });
+
+      document.getElementById('createTripForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('newTripTitle').value.trim();
+        const subtitle = document.getElementById('newTripSubtitle').value.trim();
+        const daysCount = Number(document.getElementById('newTripDaysCount').value) || 4;
+        const mode = document.getElementById('newTripMode').value;
+        if (!title) return;
+
+        let newTrip;
+        if (mode === 'duplicate') {
+          const base = JSON.parse(JSON.stringify(getActiveTrip()));
+          newTrip = {
+            ...base,
+            id: `trip-${Date.now()}`,
+            title,
+            subtitle: subtitle || base.subtitle,
+            checkedIds: []
+          };
+        } else {
+          const generatedDays = [];
+          for (let i = 1; i <= daysCount; i++) {
+            generatedDays.push({
+              day: i,
+              dayTitle: `Day ${i}｜探索與美食之旅`,
+              items: []
+            });
+          }
+          newTrip = {
+            id: `trip-${Date.now()}`,
+            title,
+            subtitle: subtitle || `${daysCount}天${Math.max(1, daysCount - 1)}夜自由行 🐾`,
+            hotel: { name: '', address: '', hours: '', phone: '', notes: '' },
+            flights: [],
+            emergency: [
+              { id: `em-${Date.now()}-1`, label: '🚓 當地報警專線', phone: '110' },
+              { id: `em-${Date.now()}-2`, label: '🚑 當地救護車', phone: '119' }
+            ],
+            days: generatedDays,
+            shoppingList: [],
+            checkedIds: []
+          };
+        }
+
+        appState.trips.unshift(newTrip);
+        appState.activeTripId = newTrip.id;
+        saveAppState();
+
+        document.getElementById('newTripTitle').value = '';
+        document.getElementById('newTripSubtitle').value = '';
+        currentFilter = 'all';
+        isEditMode = true;
+        renderHeaderAndTabs();
+        updateProgress();
+        renderContent();
+        closeTripManager();
+        showToast(`已建立新旅程「${title}」並開啟編輯模式喵！✨`);
+      });
+
+      document.getElementById('exportTripJsonBtn').addEventListener('click', () => {
+        const trip = getActiveTrip();
+        const jsonStr = JSON.stringify(trip);
+        copyText(jsonStr, '已複製整趟旅程分享碼！可貼到 LINE 傳給旅伴 📤');
+      });
+
+      document.getElementById('toggleImportBoxBtn').addEventListener('click', () => {
+        document.getElementById('importJsonBox').classList.toggle('hidden');
+      });
+
+      document.getElementById('confirmImportJsonBtn').addEventListener('click', () => {
+        const raw = document.getElementById('importJsonInput').value.trim();
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.title || !Array.isArray(parsed.days)) {
+            showToast('分享碼格式不正確喵 😿');
+            return;
+          }
+          parsed.id = `trip-imported-${Date.now()}`;
+          appState.trips.unshift(parsed);
+          appState.activeTripId = parsed.id;
+          saveAppState();
+          document.getElementById('importJsonInput').value = '';
+          document.getElementById('importJsonBox').classList.add('hidden');
+          currentFilter = 'all';
+          renderHeaderAndTabs();
+          updateProgress();
+          renderContent();
+          closeTripManager();
+          showToast(`成功匯入「${parsed.title}」喵！🎉`);
+        } catch (err) {
+          showToast('無法解析分享碼，請確認有完整複製喵 😿');
+        }
+      });
+
+      // 單筆行程編輯器表單與按鈕
+      document.getElementById('emojiQuickPicker').addEventListener('click', e => {
+        const btn = e.target.closest('.emoji-pick');
+        if (btn) {
+          document.getElementById('editSpotIcon').value = btn.textContent.trim();
+        }
+      });
+      document.getElementById('closeSpotEditorBtn').addEventListener('click', closeSpotEditor);
+      document.getElementById('cancelSpotEditorBtn').addEventListener('click', closeSpotEditor);
+      document.getElementById('spotEditorModal').addEventListener('click', e => {
+        if (e.target.id === 'spotEditorModal') closeSpotEditor();
+      });
+
+      document.getElementById('spotEditorForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const trip = getActiveTrip();
+        const spotId = document.getElementById('editSpotId').value;
+        const origDay = document.getElementById('editSpotOrigDay').value;
+        const targetDayNum = Number(document.getElementById('editSpotDay').value);
+
+        const updatedItem = {
+          id: spotId || `spot-${Date.now()}`,
+          time: document.getElementById('editSpotTime').value.trim() || '10:00',
+          icon: document.getElementById('editSpotIcon').value.trim() || '📍',
+          name: document.getElementById('editSpotName').value.trim(),
+          ticketShort: document.getElementById('editSpotTicketShort').value.trim(),
+          ticket: document.getElementById('editSpotTicket').value.trim(),
+          hours: document.getElementById('editSpotHours').value.trim(),
+          address: document.getElementById('editSpotAddress').value.trim(),
+          phone: document.getElementById('editSpotPhone').value.trim(),
+          summary: document.getElementById('editSpotSummary').value.trim(),
+          notes: document.getElementById('editSpotNotes').value.trim()
+        };
+
+        if (!updatedItem.name) return;
+
+        if (spotId && origDay) {
+          const oldDayObj = trip.days.find(d => Number(d.day) === Number(origDay));
+          const newDayObj = trip.days.find(d => Number(d.day) === targetDayNum);
+          if (oldDayObj && newDayObj) {
+            if (Number(origDay) === targetDayNum) {
+              const idx = oldDayObj.items.findIndex(i => i.id === spotId);
+              if (idx !== -1) oldDayObj.items[idx] = updatedItem;
+            } else {
+              oldDayObj.items = oldDayObj.items.filter(i => i.id !== spotId);
+              newDayObj.items.push(updatedItem);
+            }
+          }
+          showToast('行程已更新儲存喵！🐾');
+        } else {
+          const targetDayObj = trip.days.find(d => Number(d.day) === targetDayNum);
+          if (targetDayObj) {
+            targetDayObj.items.push(updatedItem);
+          }
+          showToast('已新增行程站點喵！✨');
+        }
+
+        saveAppState();
+        updateProgress();
+        renderContent();
+        closeSpotEditor();
+      });
+
+      // 天數標題／新增天數表單
+      document.getElementById('closeDayEditorBtn').addEventListener('click', closeDayEditor);
+      document.getElementById('dayEditorModal').addEventListener('click', e => {
+        if (e.target.id === 'dayEditorModal') closeDayEditor();
+      });
+      document.getElementById('dayEditorForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const trip = getActiveTrip();
+        const dayNumVal = document.getElementById('editDayNumber').value;
+        const titleVal = document.getElementById('editDayTitleInput').value.trim();
+        if (!titleVal) return;
+
+        if (dayNumVal) {
+          const dayObj = trip.days.find(d => String(d.day) === String(dayNumVal));
+          if (dayObj) dayObj.dayTitle = titleVal;
+          showToast('已更新當日標題 🐾');
+        } else {
+          const nextNum = trip.days.length > 0 ? Math.max(...trip.days.map(d => d.day)) + 1 : 1;
+          trip.days.push({
+            day: nextNum,
+            dayTitle: titleVal,
+            items: []
+          });
+          showToast(`已新增 Day ${nextNum} 喵！📅`);
+        }
+
+        saveAppState();
+        renderHeaderAndTabs();
+        renderContent();
+        closeDayEditor();
+      });
+
+      // 通用資訊編輯表單（旅程標題、飯店、航班、緊急電話）
+      document.getElementById('closeInfoEditorBtn').addEventListener('click', closeInfoEditor);
+      document.getElementById('infoEditorModal').addEventListener('click', e => {
+        if (e.target.id === 'infoEditorModal') closeInfoEditor();
+      });
+      document.getElementById('infoEditorForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!currentInfoEditContext) return;
+        const trip = getActiveTrip();
+        const { type, itemId } = currentInfoEditContext;
+
+        if (type === 'tripMeta') {
+          trip.title = document.getElementById('metaTitleInput').value.trim() || trip.title;
+          trip.subtitle = document.getElementById('metaSubtitleInput').value.trim();
+          saveAppState();
+          renderHeaderAndTabs();
+          showToast('已更新旅程標題與日期 🐾');
+        } else if (type === 'hotel') {
+          trip.hotel = {
+            name: document.getElementById('hotelNameInput').value.trim(),
+            address: document.getElementById('hotelAddrInput').value.trim(),
+            hours: document.getElementById('hotelHoursInput').value.trim(),
+            phone: document.getElementById('hotelPhoneInput').value.trim(),
+            notes: document.getElementById('hotelNotesInput').value.trim()
+          };
+          saveAppState();
+          renderHeaderAndTabs();
+          if (currentAppTab === 'info') renderInfoView();
+          showToast('已更新飯店資訊 🏨');
+        } else if (type === 'flight') {
+          const traveler = document.getElementById('flightTravelerInput').value.trim();
+          const detail = document.getElementById('flightDetailInput').value.trim();
+          if (!trip.flights) trip.flights = [];
+          if (itemId) {
+            const target = trip.flights.find(f => f.id === itemId);
+            if (target) {
+              target.traveler = traveler;
+              target.detail = detail;
+            }
+          } else {
+            trip.flights.push({ id: `fl-${Date.now()}`, traveler, detail });
+          }
+          saveAppState();
+          renderInfoView();
+          showToast('已儲存班機資訊 ✈️');
+        } else if (type === 'emergency') {
+          const label = document.getElementById('emLabelInput').value.trim();
+          const phone = document.getElementById('emPhoneInput').value.trim();
+          if (!trip.emergency) trip.emergency = [];
+          if (itemId) {
+            const target = trip.emergency.find(em => em.id === itemId);
+            if (target) {
+              target.label = label;
+              target.phone = phone;
+            }
+          } else {
+            trip.emergency.push({ id: `em-${Date.now()}`, label, phone });
+          }
+          saveAppState();
+          renderInfoView();
+          showToast('已儲存聯絡電話 🆘');
+        }
+
+        closeInfoEditor();
+      });
+
+      // 主內容區事件委派
+      itineraryContainer.addEventListener('click', e => {
+        const trip = getActiveTrip();
+
+        // 1. 肉球打勾
+        const checkBtn = e.target.closest('.check-btn');
+        if (checkBtn) {
+          toggleCheck(checkBtn.getAttribute('data-check-id'), e);
+          return;
+        }
+
+        // 2. 新增行程按鈕（各天標題列）
+        const addSpotBtn = e.target.closest('.add-spot-btn');
+        if (addSpotBtn) {
+          openSpotEditor(Number(addSpotBtn.getAttribute('data-add-spot-day')), null);
+          return;
+        }
+
+        // 3. 編輯當日標題
+        const editDayBtn = e.target.closest('.edit-day-btn');
+        if (editDayBtn) {
+          const dayNum = Number(editDayBtn.getAttribute('data-edit-day'));
+          const dayObj = trip.days.find(d => d.day === dayNum);
+          if (dayObj) openDayEditor(dayObj);
+          return;
+        }
+
+        // 4. 刪除整天（兩段確認）
+        const askDelDayBtn = e.target.closest('.ask-del-day-btn');
+        if (askDelDayBtn) {
+          pendingDeleteDayNum = Number(askDelDayBtn.getAttribute('data-ask-del-day'));
+          renderContent();
+          return;
+        }
+        const confirmDelDayBtn = e.target.closest('.confirm-del-day-btn');
+        if (confirmDelDayBtn) {
+          const delDay = Number(confirmDelDayBtn.getAttribute('data-confirm-del-day'));
+          trip.days = trip.days.filter(d => d.day !== delDay);
+          // 重新編排 Day 1..N 序號
+          trip.days.forEach((d, idx) => { d.day = idx + 1; });
+          pendingDeleteDayNum = null;
+          saveAppState();
+          renderHeaderAndTabs();
+          updateProgress();
+          renderContent();
+          showToast('已刪除該天行程 🐾');
+          return;
+        }
+
+        // 5. 編輯模式：上移／下移／編輯／刪除單筆行程
+        const moveUpBtn = e.target.closest('.move-up-btn');
+        if (moveUpBtn) {
+          const [dayStr, idxStr] = moveUpBtn.getAttribute('data-move-up').split(':');
+          const dayObj = trip.days.find(d => d.day === Number(dayStr));
+          const idx = Number(idxStr);
+          if (dayObj && idx > 0) {
+            [dayObj.items[idx - 1], dayObj.items[idx]] = [dayObj.items[idx], dayObj.items[idx - 1]];
+            saveAppState();
+            renderContent();
+          }
+          return;
+        }
+        const moveDownBtn = e.target.closest('.move-down-btn');
+        if (moveDownBtn) {
+          const [dayStr, idxStr] = moveDownBtn.getAttribute('data-move-down').split(':');
+          const dayObj = trip.days.find(d => d.day === Number(dayStr));
+          const idx = Number(idxStr);
+          if (dayObj && idx < dayObj.items.length - 1) {
+            [dayObj.items[idx], dayObj.items[idx + 1]] = [dayObj.items[idx + 1], dayObj.items[idx]];
+            saveAppState();
+            renderContent();
+          }
+          return;
+        }
+        const editSpotBtn = e.target.closest('.edit-spot-btn');
+        if (editSpotBtn) {
+          const [dayStr, spotId] = editSpotBtn.getAttribute('data-edit-spot').split(':');
+          const dayObj = trip.days.find(d => d.day === Number(dayStr));
+          const itemObj = dayObj ? dayObj.items.find(i => i.id === spotId) : null;
+          if (itemObj) openSpotEditor(Number(dayStr), itemObj);
+          return;
+        }
+        const askDelSpotBtn = e.target.closest('.ask-del-spot-btn');
+        if (askDelSpotBtn) {
+          pendingDeleteSpotId = askDelSpotBtn.getAttribute('data-ask-del-spot');
+          renderContent();
+          return;
+        }
+        const confirmDelSpotBtn = e.target.closest('.confirm-del-spot-btn');
+        if (confirmDelSpotBtn) {
+          const [dayStr, spotId] = confirmDelSpotBtn.getAttribute('data-confirm-del-spot').split(':');
+          const dayObj = trip.days.find(d => d.day === Number(dayStr));
+          if (dayObj) {
+            dayObj.items = dayObj.items.filter(i => i.id !== spotId);
+          }
+          pendingDeleteSpotId = null;
+          saveAppState();
+          updateProgress();
+          renderContent();
+          showToast('已刪除該行程站點 🐾');
+          return;
+        }
+
+        // 6. 點擊行程卡片開啟詳情彈窗
+        const card = e.target.closest('.trip-card');
+        if (card) {
+          const itemId = card.getAttribute('data-item-id');
+          const dayNum = Number(card.getAttribute('data-day-num'));
+          const dayObj = trip.days.find(d => d.day === dayNum);
+          const itemObj = dayObj ? dayObj.items.find(i => i.id === itemId) : null;
+          if (itemObj) {
+            openModal(itemObj, `Day ${dayNum}`, dayNum);
+          }
+          return;
+        }
+
+        // 7. 常用語相關事件
+        const phraseCatBtn = e.target.closest('.phrase-cat-btn');
+        if (phraseCatBtn) {
+          currentPhraseCat = phraseCatBtn.getAttribute('data-phrase-cat');
+          renderPhrasesView();
+          return;
+        }
+        const speakBtn = e.target.closest('.speak-btn');
+        if (speakBtn) {
+          speakText(speakBtn.getAttribute('data-speak'), speakBtn.getAttribute('data-speak-lang'));
+          return;
+        }
+        const copyJpBtn = e.target.closest('.copy-jp-btn');
+        if (copyJpBtn) {
+          copyText(copyJpBtn.getAttribute('data-copy-jp'), '已複製外語句子喵！📋');
+          return;
+        }
+        const delCustomPhraseBtn = e.target.closest('.del-custom-phrase-btn');
+        if (delCustomPhraseBtn) {
+          const idx = Number(delCustomPhraseBtn.getAttribute('data-del-custom-phrase'));
+          customPhrases.splice(idx, 1);
+          saveCustomPhrases();
+          renderPhrasesView();
+          showToast('已刪除自訂常用語 🐾');
+          return;
+        }
+
+        // 8. 購買清單事件
+        const toggleShopBtn = e.target.closest('.toggle-shop-btn');
+        if (toggleShopBtn) {
+          const id = toggleShopBtn.getAttribute('data-toggle-shop');
+          const target = (trip.shoppingList || []).find(s => s.id === id);
+          if (target) {
+            target.bought = !target.bought;
+            saveAppState();
+            updateProgress();
+            renderShoppingView();
+            showToast(target.bought ? '已標記買到囉！🛍️✨' : '已恢復未購買狀態 🐾');
+          }
+          return;
+        }
+        const previewShopBtn = e.target.closest('.preview-shop-btn');
+        if (previewShopBtn) {
+          const id = previewShopBtn.getAttribute('data-preview-shop');
+          const target = (trip.shoppingList || []).find(s => s.id === id);
+          if (target) openShopPreview(target);
+          return;
+        }
+        const editImgBtn = e.target.closest('.edit-img-btn');
+        if (editImgBtn) {
+          const id = editImgBtn.getAttribute('data-edit-img');
+          editingShopImageId = editingShopImageId === id ? null : id;
+          renderShoppingView();
+          return;
+        }
+        const saveImgBtn = e.target.closest('.save-img-btn');
+        if (saveImgBtn) {
+          const id = saveImgBtn.getAttribute('data-save-img');
+          const input = document.getElementById(`editImgInput-${id}`);
+          const target = (trip.shoppingList || []).find(s => s.id === id);
+          if (target && input) {
+            target.imgUrl = input.value.trim();
+            editingShopImageId = null;
+            saveAppState();
+            renderShoppingView();
+            showToast('商品圖片已更新喵！🖼️');
+          }
+          return;
+        }
+        const delShopBtn = e.target.closest('.del-shop-btn');
+        if (delShopBtn) {
+          const id = delShopBtn.getAttribute('data-del-shop');
+          trip.shoppingList = (trip.shoppingList || []).filter(s => s.id !== id);
+          saveAppState();
+          updateProgress();
+          renderShoppingView();
+          showToast('已從清單移除喵 🐾');
+          return;
+        }
+
+        // 9. 航班／緊急電話刪除
+        const delFlightBtn = e.target.closest('.del-flight-btn');
+        if (delFlightBtn) {
+          const id = delFlightBtn.getAttribute('data-del-flight');
+          trip.flights = (trip.flights || []).filter(f => f.id !== id);
+          saveAppState();
+          renderInfoView();
+          showToast('已刪除該班機紀錄 🐾');
+          return;
+        }
+        const delEmBtn = e.target.closest('.del-em-btn');
+        if (delEmBtn) {
+          const id = delEmBtn.getAttribute('data-del-em');
+          trip.emergency = (trip.emergency || []).filter(em => em.id !== id);
+          saveAppState();
+          renderInfoView();
+          showToast('已刪除該聯絡電話 🐾');
+        }
+      });
+
+      // 表單提交委派（購買清單新增、自訂常用語新增）
+      itineraryContainer.addEventListener('submit', e => {
+        if (e.target && e.target.id === 'addShoppingForm') {
+          e.preventDefault();
+          const trip = getActiveTrip();
+          const name = document.getElementById('shopNameInput').value.trim();
+          const place = document.getElementById('shopPlaceInput').value.trim();
+          const imgUrl = document.getElementById('shopImgInput').value.trim();
+          if (!name) return;
+
+          if (!trip.shoppingList) trip.shoppingList = [];
+          trip.shoppingList.unshift({
+            id: `shop-${Date.now()}`,
+            name,
+            place,
+            note: '',
+            svgType: 'default',
+            imgUrl,
+            bought: false
+          });
+          saveAppState();
+          updateProgress();
+          renderShoppingView();
+          showToast('已加入必買清單喵！🛍️');
+        } else if (e.target && e.target.id === 'addCustomPhraseForm') {
+          e.preventDefault();
+          const zh = document.getElementById('customPhraseZh').value.trim();
+          const jp = document.getElementById('customPhraseForeign').value.trim();
+          const lang = document.getElementById('customPhraseLang').value;
+          if (!zh || !jp) return;
+
+          customPhrases.unshift({
+            zh,
+            jp,
+            romaji: '',
+            lang,
+            tip: '自訂旅遊常用語'
+          });
+          saveCustomPhrases();
+          currentPhraseCat = 'custom';
+          renderPhrasesView();
+          showToast('已新增自訂常用語喵！💬');
+        }
+      });
+
+      // 商品圖片預覽彈窗關閉
+      const shopPreviewModal = document.getElementById('shopPreviewModal');
+      document.getElementById('closeShopPreviewBtn').addEventListener('click', () => {
+        shopPreviewModal.classList.add('hidden');
+        shopPreviewModal.classList.remove('flex');
+      });
+      shopPreviewModal.addEventListener('click', e => {
+        if (e.target === shopPreviewModal) {
+          shopPreviewModal.classList.add('hidden');
+          shopPreviewModal.classList.remove('flex');
+        }
+      });
+
+      // 景點詳情彈窗控制
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      detailModal.addEventListener('click', e => {
+        if (e.target === detailModal) closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      document.getElementById('copyAddressBtn').addEventListener('click', () => {
+        if (currentModalItem && currentModalItem.address) {
+          copyText(currentModalItem.address, '已複製詳細地址喵！📍');
+        }
+      });
+
+      document.getElementById('modalCheckBtn').addEventListener('click', () => {
+        if (currentModalItem && currentModalItem.id !== 'hotel-main') {
+          toggleCheck(currentModalItem.id);
+        }
+      });
+
+      document.getElementById('modalEditSpotBtn').addEventListener('click', () => {
+        if (!currentModalItem) return;
+        const itemToEdit = { ...currentModalItem };
+        const dayNum = currentModalDayNum;
+        closeModal();
+        if (itemToEdit.id === 'hotel-main') {
+          openInfoEditor('hotel');
+        } else {
+          openSpotEditor(dayNum, itemToEdit);
+        }
+      });
+
+      // 初次渲染畫面
+      renderHeaderAndTabs();
+      updateProgress();
+      renderContent();
+    });
+  </script>
+</body>
+</html>
